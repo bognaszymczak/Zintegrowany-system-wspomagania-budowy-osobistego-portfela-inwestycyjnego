@@ -1,6 +1,6 @@
 # Horyzont: system wspomagania budowy osobistego portfela inwestycyjnego
 
-Prototyp aplikacji z pracy inżynierskiej „Zintegrowany system wspomagania budowy osobistego portfela inwestycyjnego” (Uniwersytet WSB Merito Poznań, Informatyka). Aplikacja prowadzi użytkownika przez ścieżkę:
+Prototyp aplikacji z pracy inżynierskiej „Zintegrowany system wspomagania budowy osobistego portfela inwestycyjnego”. Aplikacja prowadzi użytkownika przez ścieżkę:
 
 **strona startowa → konto → formularz wstępny (5 kroków) → profil → 3 propozycje portfeli → szczegóły → suwaki → ocena ryzyka → zapis wyboru → Moje plany**
 
@@ -36,7 +36,7 @@ npm install
 npm run dev
 ```
 
-Aplikacja otwiera się pod adresem http://localhost:5173. Domyślnie działa na **danych przykładowych** (atrapach), więc nie potrzebuje serwera ani bazy i nie wymaga konfiguracji.
+Aplikacja otwiera się pod adresem http://localhost:5173. Domyślnie działa na **danych przykładowych** (atrapach).
 
 * Konto demonstracyjne: `demo@horyzont.pl` / `demo-haslo-12345` (na ekranie logowania jest przycisk wpisujący te dane).
 * W formularzu wstępnym jest link „Uzupełnij przykładowe odpowiedzi (demo)”, który wypełnia całą ankietę.
@@ -76,41 +76,9 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 Sprawdzenie: http://localhost:8000/api/health zwraca `{"status":"ok"}`. Dokumentacja i próbnik endpointów: http://localhost:8000/docs (tylko przy `APP_ENV=dev`), gotowe zapytania są w `api/requests.http` (rozszerzenie REST Client).
-Baza SQLite to plik `api/horyzont.db`, który powstaje w folderze, z którego uruchomiono polecenia. Klucze do zewnętrznych API (Alpha Vantage, FRED) wpisuje się wyłącznie w `api/.env`, nigdy w kodzie frontu.
+Baza SQLite to plik `api/horyzont.db`
 
 Endpointy planów: `GET /api/choices` (lista), `GET /api/choices/{id}` (jeden plan), `POST /api/choices` (zapis), `DELETE /api/choices/{id}` (usunięcie).
-
-## Połączenie frontu z backendem
-
-W folderze `web/` należy skopiować `.env.example` jako `.env` i ustawić:
-
-```
-VITE_USE_MOCKS=false
-VITE_DEV_API_TARGET=http://localhost:8000
-```
-
-Potem trzeba zatrzymać `npm run dev` (Ctrl+C) i uruchomić ponownie, bo Vite czyta `.env` tylko przy starcie.
-`VITE_API_BASE_URL` zostaje jako `/api`. Powrót do danych przykładowych: usunięcie linii `VITE_USE_MOCKS=false` i restart.
-Front i backend muszą pochodzić z tej samej wersji repozytorium (`git pull` w obu miejscach).
-
-## Backend na innym komputerze w sieci (wspólna praca lub pokaz)
-
-Na komputerze-serwerze backend uruchamia się tak, żeby był widoczny w sieci:
-
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-Python musi mieć zgodę w zaporze Windows (sieć prywatna), a adres komputera pokazuje `ipconfig` („Adres IPv4”, np. `192.168.0.23`).
-Z innego komputera `http://192.168.0.23:8000/api/health` powinno zwrócić `{"status":"ok"}`. Wtedy w `web/.env` ustawia się
-`VITE_USE_MOCKS=false` i `VITE_DEV_API_TARGET=http://192.168.0.23:8000`.
-
-Wariant „na pokaz”: ten sam komputer uruchamia też front (`cd web`, `npm install`, `npm run dev -- --host`, w `web/.env` tylko `VITE_USE_MOCKS=false`),
-a inne osoby w tej samej sieci otwierają `http://192.168.0.23:5173` w przeglądarce.
-
-Dopóki działa tryb `dev` (publiczne hasło konta demo, otwarty `/docs`), port nie powinien być otwarty na routerze do internetu. Komputery w różnych
-sieciach można połączyć prywatną siecią (np. Tailscale) albo tunelem. Na prawdziwym serwerze ustawia się `APP_ENV=prod`, `COOKIE_SECURE=true`,
-`ALLOW_DEMO_DATA=false`, front buduje się z `VITE_USE_MOCKS=false` i podaje pod tym samym adresem co `/api` (HTTPS).
 
 ## Testy i kontrola kodu
 
@@ -120,17 +88,6 @@ cd api && pytest && ruff check .             # backend
 ```
 
 Test `api/tests/test_api.py` uruchamia się dopiero po `pip install -r requirements.txt` (bez FastAPI jest pomijany).
-
-## Gdy coś nie działa
-
-| Objaw | Co zrobić |
-|---|---|
-| `npm` / `node` „nie jest rozpoznawane” | zainstalować Node.js LTS, zamknąć i otworzyć VS Code ponownie, sprawdzić `node -v` |
-| PowerShell: „wykonywanie skryptów jest wyłączone” | użyć terminala Git Bash albo Command Prompt, albo raz wpisać `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
-| port 5173 zajęty | Vite wybierze następny i wypisze adres w terminalu |
-| biała strona | F12, zakładka Console, odczytać czerwone komunikaty |
-| „Nie udało się połączyć z serwerem” | w `web/.env` jest `VITE_USE_MOCKS=false`, a backend nie działa: uruchomić backend albo usunąć tę linię |
-| w terminalu nie ma `git` / `python` | zainstalować program i uruchomić VS Code ponownie |
 
 ## Praca z repozytorium
 
