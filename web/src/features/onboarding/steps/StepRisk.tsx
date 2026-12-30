@@ -4,7 +4,7 @@ import { ChoiceGroup } from '../fields/ChoiceGroup';
 import { DropSlider } from '../fields/DropSlider';
 import { NoteFor } from './NoteFor';
 
-/** Krok 3 — podejście do ryzyka (tolerancja ryzyka). */
+/** Krok 3: podejście do ryzyka (tolerancja ryzyka) */
 export function StepRisk({ notes }: { notes: readonly SoftNote[] }) {
   return (
     <>

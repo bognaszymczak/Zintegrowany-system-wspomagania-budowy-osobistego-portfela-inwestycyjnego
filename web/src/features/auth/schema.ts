@@ -1,15 +1,11 @@
 /**
- * Walidacja formularzy konta (Zod). Te same reguły egzekwuje backend (api/app/schemas.py) —
- * przeglądarka sprawdza je tylko po to, żeby użytkownik dostał komunikat od razu, a nie po odpowiedzi serwera.
- * Komunikaty są po polsku i mówią, co poprawić.
+ * Walidacja formularzy konta (Zod). Te same reguły sprawdza backend (api/app/schemas.py),
+ * przeglądarka robi to tylko po to, żeby komunikat pojawił się od razu.
  */
 import { z } from 'zod';
 import { MIN_PASSWORD_LENGTH } from './password';
 
-/**
- * `pipe` sprawia, że pusty adres dostaje jeden komunikat („Podaj adres e-mail.”),
- * a dopiero niepusty, ale błędny — komunikat o formacie.
- */
+/** `pipe`: pusty adres dostaje jeden komunikat, a niepusty, ale błędny, komunikat o formacie */
 export const emailSchema = z
   .string()
   .trim()
@@ -19,14 +15,13 @@ export const emailSchema = z
 const mustBeChecked = (message: string) => z.boolean().refine((value) => value === true, message);
 
 /**
- * Konto mogą założyć tylko osoby pełnoletnie (powody: regulamin to umowa, a osoby poniżej 18 lat mają
- * ograniczoną zdolność do czynności prawnych; zgody opcjonalne wymagałyby zgody rodzica — patrz README).
- * Pytamy o oświadczenie, a NIE o datę urodzenia: im mniej danych, tym lepiej (RODO — minimalizacja danych).
+ * Konto mogą założyć tylko osoby pełnoletnie (regulamin to umowa, a osoby poniżej 18 lat mają ograniczoną zdolność do czynności prawnych).
+ * Pytamy o oświadczenie, a nie o datę urodzenia (minimalizacja danych).
  */
 export const MIN_AGE = 18;
 
 export const registerSchema = z.object({
-  /** imię jest opcjonalne — służy tylko do powitania w nagłówku */
+  /** imię jest opcjonalne, służy tylko do powitania w nagłówku */
   name: z.string().trim().max(60, 'Imię może mieć najwyżej 60 znaków.'),
   email: emailSchema,
   password: z

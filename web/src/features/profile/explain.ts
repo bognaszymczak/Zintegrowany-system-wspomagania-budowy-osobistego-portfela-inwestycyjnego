@@ -1,7 +1,4 @@
-/**
- * Teksty ekranu „Twój profil”, składane z odpowiedzi użytkownika.
- * Osobno od komponentu, żeby dało się je przetestować i łatwo poprawić (np. po uwagach promotora).
- */
+/** Teksty ekranu „Twój profil” składane z odpowiedzi użytkownika, osobno od komponentu, żeby dało się je testować */
 import type { ProfileRequest, ProfileScores } from '@/domain/profile';
 import type { HorizonValue } from '@/domain/questionnaire';
 import type { RiskLevel } from '@/domain/profiles';
@@ -70,7 +67,7 @@ export function scoreCards(
   ];
 }
 
-/** Zdanie pod wynikami: skąd wziął się ostateczny poziom. */
+/** Zdanie pod wynikami: skąd wziął się ostateczny poziom */
 export function lowestScoreNote(scores: ProfileScores, formLevel: RiskLevel, goalCapApplied: boolean): string {
   const base =
     `Profil to najniższy z trzech wyników (${scores.capacity}, ${scores.tolerance} i ${scores.horizon}), czyli ` +

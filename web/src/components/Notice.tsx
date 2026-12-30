@@ -9,7 +9,7 @@ interface NoticeProps {
   children: ReactNode;
 }
 
-/** Ramka z krótką informacją. Treść zawsze po polsku i zawsze mówi, co dalej. */
+/** Ramka z krótką informacją */
 export function Notice({ tone = 'info', icon, children }: NoticeProps) {
   const iconName: IconName = icon ?? (tone === 'info' ? 'info' : 'alert');
   return (

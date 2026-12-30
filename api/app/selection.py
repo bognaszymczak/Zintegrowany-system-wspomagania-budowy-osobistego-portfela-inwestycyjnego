@@ -1,11 +1,8 @@
-"""
-Sprawdzanie wyboru użytkownika (propozycja + udziały) — wspólne dla oceny ryzyka i zapisu wyboru.
-
-Backend nie ufa temu, co przysłała przeglądarka: nawet jeśli suwaki w interfejsie pilnują zasad, ktoś może
-wysłać żądanie ręcznie. Zasady te same co w atrapach (web/src/mocks/handlers/proposals.ts):
-  • poziom profilu można przesunąć najwyżej o jeden względem wyniku formularza,
-  • propozycja musi istnieć i należeć do wybranego poziomu,
-  • udziały to 7 nieujemnych liczb o sumie 100.
+"""Sprawdzanie wyboru użytkownika (propozycja i udziały), wspólne dla oceny ryzyka i zapisu wyboru.
+Backend nie ufa temu, co przysłała przeglądarka. Zasady jak w mockach (web/src/mocks/handlers/proposals.ts):
+- poziom profilu można przesunąć najwyżej o jeden względem wyniku formularza
+- propozycja musi istnieć i należeć do wybranego poziomu
+- udziały to 7 nieujemnych liczb o sumie 100
 """
 
 from collections.abc import Sequence

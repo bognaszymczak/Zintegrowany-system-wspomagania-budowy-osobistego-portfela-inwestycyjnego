@@ -1,10 +1,8 @@
-"""
-Jednolity format błędów API — dokładnie taki, jakiego oczekuje przeglądarka (web/src/api/client.ts):
+"""Jednolity format błędów API (zgodny z web/src/api/client.ts):
 
     { "code": "email_taken", "message": "Konto z tym adresem e-mail już istnieje…", "fields": ["email"] }
 
-`message` jest gotowym zdaniem po polsku do pokazania użytkownikowi; `code` służy kodowi (np. do rozróżnienia
-błędów); `fields` wskazuje pola z błędem (tylko przy walidacji).
+`message` to gotowe zdanie dla użytkownika, `code` rozróżnia błędy w kodzie, `fields` wskazuje pola z błędem (tylko przy walidacji).
 """
 
 import logging
@@ -31,7 +29,7 @@ VALIDATION_MESSAGE = "Wysłane dane są niepoprawne. Sprawdź formularz i sprób
 
 
 def field_names(errors: list[dict]) -> list[str]:
-    """Z listy błędów Pydantic/FastAPI robi krótką listę nazw pól: [„goal”, „quiz.q1”]."""
+    """Z listy błędów Pydantic/FastAPI robi listę nazw pól, np. [„goal”, „quiz.q1”]"""
     names: set[str] = set()
     for error in errors:
         path = [str(part) for part in error.get("loc", ()) if part not in ("body", "query", "path")]
@@ -40,7 +38,7 @@ def field_names(errors: list[dict]) -> list[str]:
     return sorted(names)
 
 
-def register_error_handlers(app) -> None:  # noqa: ANN001 — FastAPI importujemy dopiero tutaj
+def register_error_handlers(app) -> None:
     from fastapi import Request
     from fastapi.exceptions import RequestValidationError
     from fastapi.responses import JSONResponse

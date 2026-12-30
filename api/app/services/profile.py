@@ -1,11 +1,7 @@
-"""
-Punktacja profilu inwestora z odpowiedzi formularza — czysta funkcja, bez bazy i sieci.
-
-To jest wierna kopia web/src/domain/profile.ts; oba pliki mają wspólne przypadki testowe
-(web/src/domain/profile.test.ts i api/tests/test_profile.py). Gdy zmieniasz regułę w jednym miejscu,
-zmień ją w drugim, bo inaczej tryb z atrapami i tryb z backendem dadzą różne profile.
-
-Zasada przewodnia: gdy odpowiedzi się rozchodzą, wybieramy ostrożniejszy wynik.
+"""Punktacja profilu inwestora z odpowiedzi formularza (czysta funkcja, bez bazy i sieci).
+Kopia web/src/domain/profile.ts, wspólne przypadki testowe w profile.test.ts i api/tests/test_profile.py.
+Reguły trzeba zmieniać w obu miejscach, inaczej tryb z mockami i z backendem dadzą różne profile.
+Gdy odpowiedzi się rozchodzą, wybieramy ostrożniejszy wynik.
 """
 
 import math
@@ -13,7 +9,7 @@ import math
 from ..schemas import ProfileRequest, ProfileScores, ProfileScoring
 from .profiles import clamp_level
 
-# ---------- tabele punktowe ----------
+# tabele punktowe
 
 CUSHION_POINTS = {"tak": 4, "czesciowo": 2, "nie": 0}
 INCOME_POINTS = {"staly": 3, "zmienny": 2, "niepewny": 0}
@@ -27,7 +23,7 @@ W_DROP = 0.5
 W_REACTION = 0.3
 W_PREFERENCE = 0.2
 
-# Kto sprzedałby wszystko przy spadku, nie ma realnej tolerancji powyżej 2 — niezależnie od deklaracji.
+# Kto sprzedałby wszystko przy spadku, nie ma tolerancji powyżej 2, niezależnie od deklaracji
 BEHAVIOR_CAP = 2
 
 HORIZON_SCORE = {"do3": 2, "3do5": 3, "5do10": 4, "ponad10": 5}
@@ -37,7 +33,7 @@ QUIZ_CORRECT = {"q1": "b", "q2": "b", "q3": "b"}
 
 
 def to_score(share: float) -> int:
-    """Udział 0–1 → wynik 1–5. Zaokrąglamy w dół (ostrożniej); 1e-9 chroni przed błędem zmiennoprzecinkowym."""
+    """Udział 0-1 → wynik 1-5, zaokrąglany w dół (ostrożniej); 1e-9 chroni przed błędem zmiennoprzecinkowym"""
     clamped = min(1.0, max(0.0, share))
     return 1 + math.floor(clamped * 4 + 1e-9)
 
@@ -84,5 +80,5 @@ def compute_profile(request: ProfileRequest) -> ProfileScoring:
 
 
 def apply_level_shift(level: int, shift: int) -> int:
-    """Poziom po ręcznej korekcie na ekranie profilu: −1 (ostrożniej), 0, +1 (odważniej)."""
+    """Poziom po ręcznej korekcie na ekranie profilu: -1 (ostrożniej), 0, +1 (odważniej)"""
     return clamp_level(level + shift)

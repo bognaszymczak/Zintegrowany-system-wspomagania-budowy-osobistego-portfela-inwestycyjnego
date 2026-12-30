@@ -1,9 +1,5 @@
-"""
-Formularz wstępny: POST /api/profile.
-
-To jest endpoint, do którego trafia 5-krokowy formularz (web/src/features/onboarding → useSubmitProfile).
-Backend NIE ufa przeglądarce: kształt i dozwolone wartości sprawdza Pydantic (ProfileRequest), a punktację
-liczy sam — z tych samych reguł co front (services/profile.py).
+"""Formularz wstępny: POST /api/profile.
+Backend nie ufa przeglądarce: kształt i wartości sprawdza Pydantic (ProfileRequest), a punktację liczy sam według reguł z services/profile.py.
 """
 
 from fastapi import APIRouter
@@ -17,7 +13,7 @@ from ..services.responses import profile_response
 
 router = APIRouter(tags=["profil"])
 
-# wersja reguł punktacji zapisywana przy profilu; zmień ją, gdy zmieniasz reguły w services/profile.py
+# wersja reguł punktacji zapisywana przy profilu, do zmiany razem z regułami w services/profile.py
 RULES_VERSION = "2026-11-v1"
 
 

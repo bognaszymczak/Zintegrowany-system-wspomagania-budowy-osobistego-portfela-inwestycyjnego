@@ -1,11 +1,7 @@
 /**
- * Atrapa symulacji wstecznej: deterministyczny, „udawany” przebieg rynku 2008–2025.
- *
- * Prawdziwy backend liczy to z historycznych notowań zapisanych w bazie (api/app/services/backtest.py):
- * miesięczne zwroty indeksów/ETF-ów, miesięczne przebalansowanie do zadanych udziałów, inflacja z GUS/FRED,
- * oprocentowanie lokat z NBP. Tutaj te same kształty danych powstają z generatora pseudolosowego
- * (stałe ziarno → ten sam wykres przy każdym uruchomieniu), z kryzysami 2008, 2020 i 2022
- * odtworzonymi dokładnie według scenariuszy z założeń rynkowych.
+ * Mock symulacji wstecznej: deterministyczny, wygenerowany przebieg rynku 2008-2025.
+ * Backend liczy to z historycznych notowań z bazy (api/app/services/backtest.py), tutaj te same dane powstają z generatora pseudolosowego
+ * ze stałym ziarnem. Kryzysy 2008, 2020 i 2022 odpowiadają scenariuszom z założeń rynkowych.
  */
 import type { BacktestResponse, CrisisPeriod } from '@/api/types';
 import { SAMPLE_ASSUMPTIONS, type MarketAssumptions } from '@/domain/portfolio/assumptions';
@@ -22,7 +18,7 @@ export const CRISIS_PERIODS: readonly (CrisisPeriod & { scenario: 'y2008' | 'y20
   { id: 'y2022', scenario: 'y2022', label: '2022', from: '2022-01', to: '2022-12' },
 ];
 
-/** mulberry32 — małe, szybkie, deterministyczne źródło liczb pseudolosowych. */
+/** mulberry32, prosty deterministyczny generator liczb pseudolosowych */
 function prng(seed: number) {
   let t = seed >>> 0;
   return () => {
@@ -38,7 +34,7 @@ function normal(rand: () => number): number {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
 }
 
-/** Lista miesięcy RRRR-MM od `from` do `to` włącznie. */
+/** Lista miesięcy YYYY-MM od `from` do `to` włącznie. */
 export function monthRange(from: string, to: string): string[] {
   const out: string[] = [];
   let [y, m] = from.split('-').map(Number) as [number, number];
@@ -54,7 +50,7 @@ export function monthRange(from: string, to: string): string[] {
   return out;
 }
 
-/** Roczna inflacja w danym roku (przykładowa ścieżka: spokojne lata, skok w 2021–2023). */
+/** Roczna inflacja w danym roku (przykładowa ścieżka) */
 const INFLATION_BY_YEAR = (year: number) =>
   year === 2021 ? 0.045 : year === 2022 ? 0.12 : year === 2023 ? 0.06 : year >= 2024 ? 0.03 : 0.022;
 const DEPOSIT_BY_YEAR = (year: number) => (year <= 2013 ? 0.035 : year <= 2020 ? 0.015 : year <= 2022 ? 0.03 : 0.05);
@@ -102,7 +98,7 @@ export function simulateBacktest(
     }
   }
 
-  // kryzysy: w oknie czasowym zwroty są równe zwrotowi ze scenariusza (z lekkim, zerowym w sumie szumem)
+  // w oknie kryzysu zwroty równają się zwrotowi ze scenariusza (plus szum o zerowej sumie)
   for (const crisis of CRISIS_PERIODS) {
     const scenario = a.scenarios.find((s) => s.id === crisis.scenario);
     if (!scenario) continue;
@@ -119,10 +115,8 @@ export function simulateBacktest(
     }
   }
 
-  // Kalibracja długoterminowa. Kryzysy są „wstawione” na sztywno, a po nich nie ma odbić, więc bez tej korekty
-  // cała symulacja dryfowałaby w dół (akcje kończyłyby poniżej kwoty startowej, co jest nieprawdopodobne).
-  // Poza oknami kryzysów przesuwamy więc zwroty o stałą tak, by cały przebieg każdego instrumentu
-  // rósł średnio tak, jak mówią założenia (μ − σ²/2 rocznie). Na kryzysy to nie wpływa.
+  // Kalibracja długoterminowa: kryzysy są wstawione na sztywno i bez odbić, więc bez korekty symulacja dryfowałaby w dół.
+  // Poza oknami kryzysów zwroty są przesunięte o stałą, tak by przebieg rósł średnio zgodnie z założeniami (μ - σ²/2 rocznie).
   const inCrisis = new Set<number>();
   for (const crisis of CRISIS_PERIODS) {
     dates.forEach((d, k) => {
@@ -140,9 +134,8 @@ export function simulateBacktest(
     for (const k of freeMonths) series[k] = Math.exp(Math.log(1 + series[k]!) + shift) - 1;
   }
 
-  // Zwroty portfela: poza kryzysami to średnia ważona zwrotów instrumentów. W oknie kryzysu
-  // wymuszamy dokładnie zwrot ze scenariusza (jak na kartach „Co by było w kryzysach”), żeby
-  // wykres i liczby na ekranie się zgadzały — przy miesięcznym przebalansowaniu wynik bywa inny.
+  // Zwroty portfela: poza kryzysami średnia ważona zwrotów instrumentów, w oknie kryzysu dokładnie zwrot ze scenariusza
+  // (żeby wykres zgadzał się z kartami kryzysów).
   const portfolioReturns = dates.map((_, k) => w.reduce((s, x, i) => s + x * returns[i]![k]!, 0));
   const sigmaP = portfolioStats(weights, a).sigma;
   for (const crisis of CRISIS_PERIODS) {

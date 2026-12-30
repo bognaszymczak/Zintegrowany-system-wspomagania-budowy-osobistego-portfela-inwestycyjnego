@@ -9,7 +9,7 @@ interface DonutProps {
   center?: { big: string; small?: string };
 }
 
-/** Pierścień pokazujący skład portfela. Opis dla czytników ekranu jest zawsze zapisany słowami. */
+/** Pierścień ze składem portfela, opis dla czytników ekranu zapisany słowami */
 export function Donut({ totals, size = 148, center }: DonutProps) {
   const label =
     'Skład portfela: ' +

@@ -1,12 +1,8 @@
 /**
  * Trzy propozycje portfeli dla każdego z pięciu poziomów profilu.
- *
- * W WERSJI DEMO to gotowe szablony (ręcznie dobrane i sprawdzone testami: każdy mieści się w granicach
- * swojego profilu). W WERSJI PRODUKCYJNEJ propozycje generuje backend (api/app/services/proposals.py):
- * np. optymalizacja średnia–wariancja z ograniczeniami z profilu, a model ML lekko koryguje oczekiwane
- * zwroty. Ten plik wtedy znika z frontendu — ekrany czytają odpowiedź GET /api/proposals.
- *
- * Kolejność udziałów: patrz INSTRUMENTS (świat, USA, EM, obl. skarbowe, obl. korpor., złoto, gotówka).
+ * W wersji demo to gotowe szablony (sprawdzone testami: każdy mieści się w granicach swojego profilu).
+ * Docelowo propozycje generuje backend (api/app/services/proposals.py), a ekrany czytają GET /api/proposals.
+ * Kolejność udziałów: patrz INSTRUMENTS (świat, USA, EM, obl. skarbowe, obl. korporacyjne, złoto, gotówka).
  */
 import type { Plan } from '../plan';
 import { profileByLevel, type RiskLevel } from '../profiles';
@@ -16,7 +12,7 @@ import { checkLimits, groupTotals, portfolioMetrics, type PortfolioMetrics, type
 export type ProposalKind = 'stabilnosc' | 'rownowaga' | 'wzrost';
 
 export interface Proposal {
-  /** np. „L3-rownowaga” — stały identyfikator, trafia do adresu strony szczegółów */
+  /** np. „L3-rownowaga”, stały identyfikator widoczny w adresie strony szczegółów */
   id: string;
   level: RiskLevel;
   kind: ProposalKind;

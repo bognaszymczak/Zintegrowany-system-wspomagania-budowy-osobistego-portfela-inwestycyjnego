@@ -1,7 +1,4 @@
-"""
-Składanie odpowiedzi API (app/services/responses.py) — to samo, co robią endpointy po wczytaniu danych z bazy,
-sprawdzone bez serwera i bez bazy.
-"""
+"""Składanie odpowiedzi API (app/services/responses.py), to samo co robią endpointy po wczytaniu danych z bazy, sprawdzone bez serwera i bazy"""
 
 from datetime import UTC, datetime
 
@@ -17,6 +14,7 @@ from app.services.responses import (
     profile_response,
     proposals_response,
     risk_assessment_response,
+    saved_plan_response,
 )
 from app.services.risk_model import DEFAULT_MODEL
 
@@ -206,3 +204,60 @@ class TestRiskAssessmentResponse:
             self.ask(demo_answers, **patch)
         assert error.value.status == 422
         assert error.value.fields == fields
+
+
+class TestSavedPlanResponse:
+    def build(self, demo_answers, **patch):
+        args = {
+            "choice_id": "c1",
+            "profile_id": "p1",
+            "saved_at": MOMENT,
+            "goal": "mieszkanie",
+            "level": 3,
+            "proposal_id": "L3-rownowaga",
+            "weights": BASE,
+            "stored_plan": stored_plan(demo_answers),
+            "assumptions": ASSUMPTIONS,
+        }
+        return saved_plan_response(**{**args, **patch})
+
+    def test_liczby_sa_takie_same_jak_na_karcie_propozycji(self, demo_answers):
+        card = next(
+            p
+            for p in proposals_response(
+                profile_id="p1",
+                stored_level=3,
+                stored_plan=stored_plan(demo_answers),
+                level=3,
+                assumptions=ASSUMPTIONS,
+            ).proposals
+            if p.id == "L3-rownowaga"
+        )
+        plan = self.build(demo_answers)
+        assert plan.customized is False and plan.proposal_name == "Równowaga"
+        for field in (
+            "weights", "group_totals", "sri", "sri_word", "median_pln", "p10_pln", "p90_pln",
+            "worst_year", "goal_probability", "annual_cost", "within_limits",
+        ):  # fmt: skip
+            assert getattr(plan, field) == getattr(card, field), field
+
+    def test_kontrakt_odpowiedzi(self, demo_answers):
+        body = self.build(demo_answers).model_dump(by_alias=True)
+        assert set(body) == {
+            "id", "profileId", "savedAt", "goal", "level", "profileName", "plan", "proposalId",
+            "proposalName", "weights", "groupTotals", "customized", "sri", "sriWord", "medianPLN",
+            "p10PLN", "p90PLN", "worstYear", "goalProbability", "annualCost", "withinLimits", "asOf",
+        }  # fmt: skip
+        assert body["savedAt"] == "2026-11-03T19:12:00.000Z" and body["asOf"] == ASSUMPTIONS.as_of
+
+    def test_zmienione_suwaki_oznaczaja_plan_jako_dostosowany(self, demo_answers):
+        plan = self.build(demo_answers, weights=START)
+        assert plan.customized is True and plan.weights == START and plan.profile_name == "Zrównoważony"
+
+    def test_nieznana_propozycja_nie_psuje_odpowiedzi(self, demo_answers):
+        plan = self.build(demo_answers, proposal_id="L3-dawna")
+        assert plan.proposal_name == "L3-dawna" and plan.customized is False
+
+    def test_bez_celu_nie_ma_prawdopodobienstwa_celu(self, demo_answers):
+        stored = stored_plan({**demo_answers, "targetAmountPLN": None})
+        assert self.build(demo_answers, stored_plan=stored).goal_probability is None

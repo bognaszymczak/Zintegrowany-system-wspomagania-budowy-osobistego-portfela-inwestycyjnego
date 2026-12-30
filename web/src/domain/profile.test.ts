@@ -117,7 +117,7 @@ describe('computeProfile', () => {
 });
 
 describe('monotoniczność punktacji', () => {
-  // Każda lista idzie od odpowiedzi „lepszej dla ryzyka” do „gorszej”.
+  // każda lista idzie od odpowiedzi „lepszej dla ryzyka” do „gorszej”
   const ladders = {
     cushion: ['tak', 'czesciowo', 'nie'],
     income: ['staly', 'zmienny', 'niepewny'],

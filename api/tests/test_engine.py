@@ -1,7 +1,4 @@
-"""
-Silnik obliczeń. Te same przypadki i liczby co w web/src/domain/portfolio/engine.test.ts —
-jeśli którykolwiek test różni się wynikiem między TypeScriptem a Pythonem, to znaczy, że wersje się rozjechały.
-"""
+"""Silnik obliczeń: te same przypadki i liczby co w web/src/domain/portfolio/engine.test.ts, różnica wyniku między TypeScriptem a Pythonem oznacza, że wersje się rozjechały"""
 
 import math
 

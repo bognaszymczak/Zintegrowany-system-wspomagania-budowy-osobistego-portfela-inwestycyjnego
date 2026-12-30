@@ -1,10 +1,6 @@
-"""
-Bezpieczeństwo kont: hasła i sesje. Tylko biblioteka standardowa Pythona.
-
-- Hasła: NIGDY nie zapisujemy ich jawnie. Zapisujemy wynik scrypt (funkcja celowo wolna i pamięciożerna, żeby
-  łamanie wykradzionych haszy było drogie) razem z losową solą. Format: scrypt$N$r$p$sól$hasz (base64).
-- Sesje: po zalogowaniu przeglądarka dostaje losowy token w ciasteczku httpOnly (JavaScript go nie widzi),
-  a w bazie trzymamy tylko jego skrót SHA-256 — wyciek bazy nie ujawnia działających sesji.
+"""Bezpieczeństwo kont: hasła i sesje (tylko biblioteka standardowa).
+Hasła są zapisywane jako scrypt z losową solą, format: scrypt$N$r$p$sól$hasz (base64).
+Sesje: przeglądarka dostaje losowy token w ciasteczku httpOnly, a w bazie jest tylko jego skrót SHA-256.
 """
 
 import base64
@@ -31,7 +27,7 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, stored: str) -> bool:
-    """True, gdy hasło pasuje do zapisanego skrótu. Zły format skrótu to po prostu „nie pasuje”."""
+    """True, gdy hasło pasuje do zapisanego skrótu (zły format skrótu oznacza brak dopasowania)"""
     try:
         scheme, n, r, p, salt_b64, digest_b64 = stored.split("$")
         if scheme != "scrypt":
@@ -46,8 +42,7 @@ def verify_password(password: str, stored: str) -> bool:
     return hmac.compare_digest(actual, expected)
 
 
-# Skrót „na niby” — sprawdzamy go, gdy nie ma konta o podanym e-mailu, żeby odpowiedź trwała tyle samo
-# (inaczej po czasie odpowiedzi dałoby się odgadnąć, które adresy mają konto).
+# Skrót zastępczy, sprawdzany gdy nie ma konta o podanym e-mailu, żeby czas odpowiedzi był taki sam
 DUMMY_HASH = hash_password(secrets.token_urlsafe(16))
 
 
@@ -56,6 +51,6 @@ def hash_token(token: str) -> str:
 
 
 def new_session_token() -> tuple[str, str]:
-    """(token dla przeglądarki, skrót do zapisania w bazie)."""
+    """(token dla przeglądarki, skrót do zapisania w bazie)"""
     token = secrets.token_urlsafe(32)
     return token, hash_token(token)

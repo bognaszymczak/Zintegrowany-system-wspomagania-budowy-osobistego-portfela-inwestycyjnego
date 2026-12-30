@@ -1,15 +1,8 @@
-"""
-Silnik obliczeń portfela — czyste funkcje, bez bazy i bez sieci.
-
-To wierna kopia web/src/domain/portfolio/engine.ts. Oba warianty mają wspólne testy z tymi samymi liczbami
-(web/src/domain/portfolio/engine.test.ts i api/tests/test_engine.py). Nie ma tu NumPy celowo: pętle są
-dokładnie takie jak w TypeScripcie, więc wyniki zgadzają się co do ostatnich cyfr.
-
-Poza zakresem portu: `redistribute` (pomocnik suwaków) — działa tylko w przeglądarce, backend dostaje już
-gotowe udziały i sprawdza je funkcją `is_valid_weights`.
-
-Udziały (`weights`) podajemy w PUNKTACH PROCENTOWYCH (np. 18 = 18%), wynik zawsze sumuje się do 100.
-Zwroty, wahania i koszty to ułamki (0,05 = 5%).
+"""Silnik obliczeń portfela: czyste funkcje, bez bazy i sieci.
+Kopia web/src/domain/portfolio/engine.ts, wspólne testy z tymi samymi liczbami (engine.test.ts i api/tests/test_engine.py).
+Bez NumPy, żeby pętle były dokładnie takie jak w TypeScripcie i wyniki zgadzały się co do ostatnich cyfr.
+`redistribute` (suwaki) działa tylko w przeglądarce, backend sprawdza gotowe udziały funkcją `is_valid_weights`.
+Udziały (`weights`) są w punktach procentowych (18 = 18%) i sumują się do 100, zwroty, wahania i koszty to ułamki.
 """
 
 import math
@@ -34,9 +27,7 @@ EPS = 1e-9
 
 def acc(values: Iterable[float]) -> float:
     """Suma dodawana po kolei od zera, jak `reduce` w JavaScripcie.
-
-    Wbudowane sum() w nowych Pythonach liczy float-y z korekcją błędu, więc w ostatnich cyfrach potrafi
-    różnić się od JavaScriptu; tu zależy nam na identycznych wynikach.
+    Wbudowane sum() liczy floaty z korekcją błędu i w ostatnich cyfrach różni się od JavaScriptu, a tu liczą się identyczne wyniki.
     """
     total = 0.0
     for value in values:
@@ -66,13 +57,11 @@ def parse_weights(text: str) -> list[float] | None:
     return parts if is_valid_weights(parts) else None
 
 
-# ---------------------------------------------------------------------------------------------
-# Rozkłady
-# ---------------------------------------------------------------------------------------------
+# rozkłady
 
 
 def normal_cdf(x: float) -> float:
-    """Dystrybuanta rozkładu normalnego (przybliżenie Abramowitza–Stegun, błąd < 1e-7)."""
+    """Dystrybuanta rozkładu normalnego (przybliżenie Abramowitza-Stegun, błąd < 1e-7)."""
     t = 1 / (1 + 0.2316419 * abs(x))
     d = 0.3989423 * math.exp((-x * x) / 2)
     p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))))
@@ -80,9 +69,8 @@ def normal_cdf(x: float) -> float:
 
 
 def student_t5_cdf(x: float) -> float:
-    """
-    Dystrybuanta rozkładu t-Studenta o 5 stopniach swobody (wzór zamknięty).
-    „Grube ogony” t-Studenta lepiej niż rozkład normalny oddają rzadkie, duże straty na rynkach.
+    """Dystrybuanta rozkładu t-Studenta o 5 stopniach swobody (wzór zamknięty).
+    Grube ogony lepiej oddają rzadkie, duże straty.
     """
     theta = math.atan(x / math.sqrt(5))
     c = math.cos(theta)
@@ -90,9 +78,7 @@ def student_t5_cdf(x: float) -> float:
     return 0.5 + (theta + s * c * (1 + (2 / 3) * c * c)) / math.pi
 
 
-# ---------------------------------------------------------------------------------------------
-# Statystyki i projekcja
-# ---------------------------------------------------------------------------------------------
+# statystyki i projekcja
 
 
 @dataclass(frozen=True)
@@ -100,7 +86,7 @@ class PortfolioStats:
     mu: float  # oczekiwany roczny zwrot portfela
     sigma: float  # roczne wahania (odchylenie standardowe)
     variance: float
-    marginal: list[float]  # (Σw)_i — wkład instrumentu i do wariancji, przydatny do rozbicia ryzyka
+    marginal: list[float]  # (Σw)_i, wkład instrumentu i do wariancji (do rozbicia ryzyka)
 
 
 def portfolio_stats(weights: Weights, a: MarketAssumptions = SAMPLE_ASSUMPTIONS) -> PortfolioStats:
@@ -120,9 +106,8 @@ def portfolio_stats(weights: Weights, a: MarketAssumptions = SAMPLE_ASSUMPTIONS)
 
 
 def project_value(st: PortfolioStats, z: float, years: float, start_pln: float, monthly_pln: float) -> float:
-    """
-    Wartość portfela po `years` latach w scenariuszu o „pechu” z (z = 0 → typowy, z = −1,28 → zły,
-    z = +1,28 → dobry). Kwota startowa + wpłaty na koniec każdego miesiąca.
+    """Wartość portfela po `years` latach w scenariuszu z (z = 0 typowy, z = -1,28 zły, z = +1,28 dobry).
+    Kwota startowa plus wpłaty na koniec każdego miesiąca.
     """
     g = st.mu - (st.sigma * st.sigma) / 2
     months = js_round(12 * years)
@@ -140,7 +125,7 @@ def future_value(
 
 
 def goal_probability(weights: Weights, plan: Plan, a: MarketAssumptions = SAMPLE_ASSUMPTIONS) -> float | None:
-    """Szansa (0–1), że po `plan.years` latach wartość portfela przekroczy cel. None, gdy cel nie został podany."""
+    """Szansa (0-1), że po `plan.years` latach wartość portfela przekroczy cel. None, gdy cel nie został podany."""
     if plan.target_pln is None:
         return None
     st = portfolio_stats(weights, a)
@@ -187,13 +172,11 @@ def fan_series(
     return points
 
 
-# ---------------------------------------------------------------------------------------------
-# Skala ryzyka, scenariusze, koszty
-# ---------------------------------------------------------------------------------------------
+# skala ryzyka, scenariusze, koszty
 
 
 def risk_indicator(sigma: float, a: MarketAssumptions = SAMPLE_ASSUMPTIONS) -> int:
-    """Skala 1–7 oparta o roczne wahania portfela (progi w MarketAssumptions.risk_thresholds)."""
+    """Skala 1-7 oparta o roczne wahania portfela (progi w MarketAssumptions.risk_thresholds)."""
     level = 1
     for threshold in a.risk_thresholds:
         if sigma >= threshold:
@@ -234,9 +217,7 @@ def annual_cost(weights: Weights, a: MarketAssumptions = SAMPLE_ASSUMPTIONS) -> 
     return total
 
 
-# ---------------------------------------------------------------------------------------------
-# Zbiorcze metryki portfela (to pokazują ekrany)
-# ---------------------------------------------------------------------------------------------
+# zbiorcze metryki portfela (pokazują je ekrany)
 
 
 @dataclass(frozen=True)
@@ -249,7 +230,7 @@ class PortfolioMetrics:
     p10: float
     median: float
     p90: float
-    goal_probability: float | None  # 0–1 albo None, gdy użytkownik nie podał celu
+    goal_probability: float | None  # 0-1 albo None, gdy użytkownik nie podał celu
     annual_cost: float
     scenarios: list[ScenarioResult]
     worst_scenario: ScenarioResult
@@ -291,16 +272,11 @@ def portfolio_metrics(
     )
 
 
-# ---------------------------------------------------------------------------------------------
-# Limity profilu
-# ---------------------------------------------------------------------------------------------
+# limity profilu
 
 
 def check_limits(metrics: PortfolioMetrics, profile: RiskProfile) -> LimitCheck:
-    """
-    Porównuje portfel z granicami profilu. Przekroczenie NIE blokuje użytkownika (to tylko ostrzeżenie):
-    ostateczna decyzja należy do niego, a ekran oceny ryzyka pokazuje, co to oznacza.
-    """
+    """Porównuje portfel z granicami profilu. Przekroczenie nie blokuje użytkownika (to ostrzeżenie), decyzja należy do niego."""
     max_equity_pct = profile.max_equity * 100
     max_position_pct = profile.max_position * 100
     position_name = INSTRUMENTS[metrics.max_position_index].name
@@ -342,9 +318,7 @@ def check_limits(metrics: PortfolioMetrics, profile: RiskProfile) -> LimitCheck:
     return LimitCheck(ok=len(violations) == 0, items=items, violations=violations)
 
 
-# ---------------------------------------------------------------------------------------------
-# Grupy
-# ---------------------------------------------------------------------------------------------
+# grupy
 
 
 def group_totals(weights: Weights) -> list[float]:

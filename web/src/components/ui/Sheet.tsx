@@ -12,7 +12,7 @@ interface SheetProps {
   children: ReactNode;
 }
 
-/** Biała karta z tytułem — podstawowy „klocek” wszystkich ekranów po zalogowaniu. */
+/** Biała karta z tytułem, podstawowy element ekranów po zalogowaniu */
 export function Sheet({ title, sub, tone = 'default', action, className, id, children }: SheetProps) {
   const headingId = useId();
   return (

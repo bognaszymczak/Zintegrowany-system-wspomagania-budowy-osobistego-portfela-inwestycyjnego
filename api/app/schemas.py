@@ -1,12 +1,7 @@
-"""
-KONTRAKT API w Pythonie — te same kształty, co w web/src/api/types.ts.
-
-Pola w Pythonie nazywamy snake_case, a w JSON-ie (czyli dla przeglądarki) wychodzą jako camelCase:
-`profile_id` → `profileId`, `target_amount_pln` → `targetAmountPLN`. Robi to `CamelModel` poniżej.
-Gdy zmieniasz kontrakt, zmień go w OBU miejscach (ten plik i types.ts) — albo wygeneruj typy TypeScript
-z /openapi.json (patrz README).
-
-Te same klasy służą jako wynik obliczeń w `services/` (silnik zwraca gotowe obiekty odpowiedzi).
+"""Kontrakt API w Pythonie, te same kształty co web/src/api/types.ts.
+Pola mają snake_case, a w JSON-ie wychodzą jako camelCase (`profile_id` → `profileId`, `target_amount_pln` → `targetAmountPLN`), robi to `CamelModel`.
+Zmiana kontraktu wymaga zmiany w obu miejscach (ten plik i types.ts).
+Te same klasy są wynikiem obliczeń w `services/`.
 """
 
 from typing import Literal
@@ -24,9 +19,7 @@ class CamelModel(BaseModel):
     model_config = ConfigDict(alias_generator=_alias, populate_by_name=True)
 
 
-# ---------------------------------------------------------------------------------------------
-# Wartości z formularza (muszą się zgadzać z web/src/domain/questionnaire.ts)
-# ---------------------------------------------------------------------------------------------
+# wartości z formularza (zgodne z web/src/domain/questionnaire.ts)
 
 Goal = Literal["poduszka", "mieszkanie", "emerytura", "edukacja", "majatek"]
 Horizon = Literal["do3", "3do5", "5do10", "ponad10"]
@@ -47,9 +40,7 @@ RiskLevel = Literal[1, 2, 3, 4, 5]
 Score = Literal[1, 2, 3, 4, 5]
 
 
-# ---------------------------------------------------------------------------------------------
-# Konto
-# ---------------------------------------------------------------------------------------------
+# konto
 
 
 class AuthUser(CamelModel):
@@ -61,9 +52,9 @@ class AuthUser(CamelModel):
 class RegisterRequest(CamelModel):
     name: str = Field(default="", max_length=60)
     email: str = Field(max_length=254)
-    # min. 10 znaków — tę samą regułę ma formularz (web/src/features/auth/schema.ts)
+    # min. 10 znaków, tę samą regułę ma formularz (web/src/features/auth/schema.ts)
     password: str = Field(min_length=10, max_length=200)
-    # oświadczenie „mam ukończone 18 lat” — wymagane (reguła: services/consents.py); brak pola = błąd walidacji
+    # oświadczenie o ukończeniu 18 lat, wymagane (services/consents.py), brak pola to błąd walidacji
     adult_confirmed: bool
     accept_terms: bool
     accept_simulation: bool
@@ -79,9 +70,7 @@ class AuthResponse(CamelModel):
     user: AuthUser
 
 
-# ---------------------------------------------------------------------------------------------
-# Profil
-# ---------------------------------------------------------------------------------------------
+# profil
 
 
 class ProfileRequest(CamelModel):
@@ -141,9 +130,7 @@ class ProfileResponse(ProfileScoring):
     created_at: str
 
 
-# ---------------------------------------------------------------------------------------------
-# Założenia rynkowe i symulacja wsteczna
-# ---------------------------------------------------------------------------------------------
+# założenia rynkowe i symulacja wsteczna
 
 
 class Scenario(CamelModel):
@@ -174,7 +161,7 @@ class MarketAssumptions(CamelModel):
 class CrisisPeriod(CamelModel):
     id: str
     label: str
-    # pierwszy i ostatni miesiąc okresu (RRRR-MM)
+    # pierwszy i ostatni miesiąc okresu (YYYY-MM)
     from_: str = Field(alias="from")
     to: str
 
@@ -200,9 +187,7 @@ class BacktestResponse(CamelModel):
     source: str
 
 
-# ---------------------------------------------------------------------------------------------
-# Propozycje portfeli
-# ---------------------------------------------------------------------------------------------
+# propozycje portfeli
 
 
 class ProposalView(CamelModel):
@@ -234,9 +219,7 @@ class ProposalsResponse(CamelModel):
     proposals: list[ProposalView]
 
 
-# ---------------------------------------------------------------------------------------------
-# Ocena ryzyka
-# ---------------------------------------------------------------------------------------------
+# ocena ryzyka
 
 
 class FanPoint(CamelModel):
@@ -356,9 +339,7 @@ class RiskAssessmentResponse(CamelModel):
     assessment: Assessment
 
 
-# ---------------------------------------------------------------------------------------------
-# Zapisany wybór
-# ---------------------------------------------------------------------------------------------
+# zapisany wybór
 
 
 class SaveChoiceRequest(CamelModel):
@@ -371,3 +352,37 @@ class SaveChoiceRequest(CamelModel):
 class SavedChoice(SaveChoiceRequest):
     id: str
     saved_at: str
+
+
+class SavedPlan(CamelModel):
+    """Zapisany wybór razem z profilem i liczbami policzonymi na aktualnych założeniach (GET /api/choices)"""
+
+    id: str
+    profile_id: str
+    saved_at: str
+    goal: Goal
+    # poziom profilu użyty przy wyborze (po ewentualnej korekcie użytkownika)
+    level: RiskLevel
+    profile_name: str
+    plan: Plan
+    proposal_id: str
+    proposal_name: str
+    weights: list[float]
+    group_totals: list[float]
+    # udziały różnią się od gotowej propozycji (użytkownik zmieniał suwaki)
+    customized: bool
+    sri: int
+    sri_word: str
+    median_pln: float
+    p10_pln: float
+    p90_pln: float
+    worst_year: float
+    goal_probability: float | None
+    annual_cost: float
+    within_limits: bool
+    # data założeń rynkowych, na których policzono te liczby
+    as_of: str
+
+
+class SavedPlansResponse(CamelModel):
+    plans: list[SavedPlan]

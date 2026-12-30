@@ -1,7 +1,4 @@
-"""
-Punktacja profilu. Te same przypadki co w web/src/domain/profile.test.ts, łącznie z testem monotoniczności
-(pogorszenie jednej odpowiedzi nigdy nie może podnieść profilu).
-"""
+"""Punktacja profilu: te same przypadki co w web/src/domain/profile.test.ts, łącznie z testem monotoniczności (pogorszenie jednej odpowiedzi nigdy nie podnosi profilu)"""
 
 import itertools
 
@@ -167,7 +164,7 @@ class TestPoziomIPlan:
 
 
 class TestWalidacjaZadania:
-    """Backend sprawdza kształt żądania sam — nie ufa temu, co przysłała przeglądarka."""
+    """Backend sprawdza kształt żądania sam i nie ufa temu, co przysłała przeglądarka"""
 
     @pytest.mark.parametrize(
         "patch",

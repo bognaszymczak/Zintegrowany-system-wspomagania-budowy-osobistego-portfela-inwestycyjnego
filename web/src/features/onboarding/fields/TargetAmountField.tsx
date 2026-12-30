@@ -5,8 +5,8 @@ import type { FormValues } from '../schema';
 import { errorMessage } from './errors';
 
 /**
- * Pole kwoty celu (opcjonalne). Użytkownik może wpisać „100000”, „100 000” albo „100 000 zł” —
- * po wyjściu z pola ładnie formatujemy liczbę. Do API leci liczba całkowita (patrz request.ts).
+ * Pole kwoty celu (opcjonalne). Można wpisać „100000”, „100 000” albo „100 000 zł”, po wyjściu z pola liczba jest formatowana.
+ * Do API trafia liczba całkowita (request.ts).
  */
 export function TargetAmountField() {
   const {
@@ -42,7 +42,7 @@ export function TargetAmountField() {
             void field.onBlur(event);
             const n = parseMoney(event.target.value);
             if (n !== null) setValue('amount', formatMoney(n));
-            // dopiero przy opuszczeniu pola pokazujemy ewentualny błąd (nie w trakcie pisania)
+            // błąd pokazujemy dopiero przy opuszczeniu pola, nie w trakcie pisania
             void trigger('amount');
           }}
         />

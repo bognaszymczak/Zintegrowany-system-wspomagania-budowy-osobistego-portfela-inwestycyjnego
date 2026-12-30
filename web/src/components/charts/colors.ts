@@ -1,7 +1,6 @@
 /**
- * Kolory serii na wykresach. To te same wartości, co tokeny w styles/tokens.css
- * (SVG potrzebuje ich jako zwykłych tekstów, więc powtarzamy je tutaj).
- * Linie różnią się też kształtem (ciągła / kropkowana / kreskowana), żeby dało się je odróżnić bez koloru.
+ * Kolory serii na wykresach (te same wartości co tokeny w styles/tokens.css, SVG potrzebuje ich jako tekstu).
+ * Serie różnią się też kształtem linii (ciągła, kropkowana, kreskowana), żeby dało się je odróżnić bez koloru.
  */
 export const CHART_COLORS = {
   portfolio: '#0D5C63',

@@ -1,7 +1,4 @@
-/**
- * Zamiana wartości formularza na kontrakt API (ProfileRequest).
- * To jedyne miejsce, które zna oba kształty danych — formularz i backend.
- */
+/** Zamiana wartości formularza na kontrakt API (ProfileRequest), jedyne miejsce znające oba kształty danych */
 import { parseMoney } from '@/domain/money';
 import type { ProfileRequest } from '@/domain/profile';
 import { EXCLUSION_OPTIONS, EXPERIENCE_OPTIONS } from '@/domain/questionnaire';

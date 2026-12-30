@@ -5,9 +5,8 @@ import { errorMessage } from './errors';
 import { Question } from './Question';
 
 /**
- * Wielokrotny wybór z jedną regułą: „Nic z tego” wyklucza pozostałe odpowiedzi
- * (i odwrotnie). Reguła jest też w schemacie Zod — tu tylko pomagamy użytkownikowi,
- * żeby nie musiał sam odznaczać.
+ * Wielokrotny wybór z jedną regułą: „Nic z tego” wyklucza pozostałe odpowiedzi (i odwrotnie).
+ * Reguła jest też w schemacie Zod, tutaj tylko pomagamy odznaczać.
  */
 export function ExperienceField() {
   const {

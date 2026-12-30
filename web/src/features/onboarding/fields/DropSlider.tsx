@@ -5,13 +5,12 @@ import type { FormValues } from '../schema';
 import { errorMessage } from './errors';
 import { Question } from './Question';
 
-/** Kwota, na której pokazujemy skutki spadku (tylko ilustracja, nie dane użytkownika). */
+/** Kwota, na której pokazujemy skutki spadku (tylko ilustracja, nie dane użytkownika) */
 const EXAMPLE_AMOUNT = 20_000;
 
 /**
- * Suwak „jaki spadek zaakceptujesz”. Pod spodem zwykły <input type="range">,
- * więc działa z klawiatury (strzałki) i na telefonie. Obok pokazujemy skutek w złotówkach,
- * bo „−20%” mówi niewiele, a „16 000 zł zamiast 20 000 zł” — każdemu.
+ * Suwak „jaki spadek zaakceptujesz” na natywnym <input type="range">, więc działa z klawiatury i na telefonie.
+ * Obok pokazany jest skutek w złotówkach.
  */
 export function DropSlider() {
   const {

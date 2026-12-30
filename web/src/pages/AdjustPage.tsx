@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
 import { Donut } from '@/components/charts/Donut';
 import { GroupLegend } from '@/components/charts/GroupLegend';
-import { yearsLabel } from '@/components/charts/geometry';
+import { afterYears } from '@/components/charts/geometry';
 import { RiskScale } from '@/components/charts/RiskScale';
 import { LimitList } from '@/components/portfolio/LimitList';
 import { DataNote } from '@/components/ui/DataNote';
@@ -23,13 +23,13 @@ import { GROUPS, INSTRUMENTS, colorOf } from '@/domain/portfolio/instruments';
 import { pct } from '@/domain/profiles';
 import { useSession } from '@/session/SessionProvider';
 
-/** Ekran 6: edycja udziałów suwakami z podglądem skutków na żywo. */
+/** Ekran 6: edycja udziałów suwakami z podglądem skutków na żywo */
 export function AdjustPage() {
   usePageTitle('Dopasuj udziały');
   const { profile, level, riskProfile, proposalId, weights } = useSession();
   const proposals = useProposals(profile?.profileId ?? null, level);
   const assumptions = useAssumptions();
-  if (!profile || !level || !riskProfile || !proposalId || !weights) return null; // pilnuje tego RequireChoice
+  if (!profile || !level || !riskProfile || !proposalId || !weights) return null; // dostęp pilnuje Protected
 
   return (
     <AppShell stage={4}>
@@ -78,7 +78,7 @@ function Editor({
   const baseTotals = groupTotals(base.weights);
   const changedCount = weights.filter((w, i) => w !== base.weights[i]).length;
 
-  // Zmiana jednego suwaka: pozostałe udziały skalują się tak, by suma nadal wynosiła 100% (patrz redistribute).
+  // Zmiana jednego suwaka: pozostałe udziały skalują się tak, by suma nadal wynosiła 100% (redistribute)
   const update = (index: number, value: number) => session.setWeights(redistribute(weights, index, value));
   const reset = () => session.setWeights([...base.weights]);
 
@@ -164,7 +164,7 @@ function Editor({
             </div>
           </Sheet>
 
-          {/* Na wąskim ekranie podgląd jest pod suwakami — ten pasek pokazuje najważniejsze liczby cały czas. */}
+          {/* na wąskim ekranie podgląd jest pod suwakami, ten pasek cały czas pokazuje najważniejsze liczby */}
           <div className="livebar" aria-hidden="true">
             <span className="livebar__item">
               <small>Ryzyko</small>
@@ -204,7 +204,7 @@ function Editor({
             <KvList
               items={[
                 {
-                  label: `Typowy wynik po ${yearsLabel(plan.years)}`,
+                  label: `Typowy wynik ${afterYears(plan.years)}`,
                   value: zl(metrics.median),
                   sub: `zakres ${rangeTys(metrics.p10, metrics.p90)} · ${ref}: ${zl(baseMetrics.median)}`,
                 },
@@ -241,7 +241,7 @@ function Editor({
                 <p>To dozwolone — model oceni skutki w następnym kroku.</p>
               )}
             </div>
-            {/* czytnik ekranu dostaje krótki komunikat tylko wtedy, gdy zmienia się stan „mieści się / nie mieści się” */}
+            {/* czytnik ekranu dostaje komunikat tylko przy zmianie stanu „mieści się / nie mieści się” */}
             <p className="visually-hidden" role="status">
               {limits.ok ? 'Portfel mieści się w limitach profilu.' : 'Portfel wychodzi poza limity profilu.'}
             </p>
@@ -261,7 +261,7 @@ interface SliderRowProps {
   onChange: (index: number, value: number) => void;
 }
 
-/** Jeden instrument: nazwa, różnica względem propozycji, suwak z przyciskami −/+ i znacznikiem udziału z propozycji. */
+/** Jeden instrument: nazwa, różnica względem propozycji, suwak z przyciskami -/+ i znacznikiem udziału z propozycji */
 function SliderRow({ index, value, baseValue, onChange }: SliderRowProps) {
   const instrument = INSTRUMENTS[index]!;
   const id = `slider-${instrument.id}`;

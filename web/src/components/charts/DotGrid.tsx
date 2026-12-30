@@ -6,10 +6,7 @@ interface DotGridProps {
   label: string;
 }
 
-/**
- * „N na 100”: sto kropek, z których `count` jest zaznaczonych. Ludzie lepiej rozumieją
- * „5 na 100” niż „5%”, bo widzą, że to realna, policzalna liczba przypadków.
- */
+/** „N na 100”: sto kropek, z których `count` jest zaznaczonych */
 export function DotGrid({ count, total = 100, label }: DotGridProps) {
   const filled = Math.max(0, Math.min(total, Math.round(count)));
   return (

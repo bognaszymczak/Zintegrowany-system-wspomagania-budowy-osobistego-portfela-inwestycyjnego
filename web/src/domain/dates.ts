@@ -1,4 +1,4 @@
-/** Daty w formacie ISO (RRRR-MM-DD) — małe funkcje, które zastępują całą bibliotekę do dat. */
+/** Daty w formacie ISO (YYYY-MM-DD), małe funkcje zamiast biblioteki do dat */
 
 export function todayIso(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);
@@ -10,7 +10,7 @@ export function addDays(iso: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** „2026-11-03” → „3.11.2026” (tak zapisują daty makiety). Błędny tekst wraca bez zmian. */
+/** „2026-11-03” → „3.11.2026”, błędny tekst wraca bez zmian */
 export function formatDatePl(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!m) return iso;

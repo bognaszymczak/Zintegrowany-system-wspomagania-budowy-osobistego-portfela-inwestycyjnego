@@ -1,4 +1,4 @@
-/* ---------- układ aplikacji ---------- */
+/* układ aplikacji */
 .app {
   min-height: 100vh;
   display: flex;
@@ -21,7 +21,7 @@
   gap: 24px;
 }
 
-/* ---------- nagłówek i pasek ścieżki ---------- */
+/* nagłówek i pasek ścieżki */
 .app-header {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
@@ -49,6 +49,29 @@
 .brand:hover {
   color: var(--ink);
 }
+.app-header__right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.app-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.app-nav a:hover {
+  color: var(--teal);
+}
+.app-nav a[aria-current='page'] {
+  border-bottom-color: var(--teal);
+  color: var(--teal);
+}
 .user-chip {
   display: flex;
   align-items: center;
@@ -70,6 +93,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.avatar--large {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  font-size: 19px;
+}
+@media (max-width: 560px) {
+  .user-chip__hello {
+    display: none;
+  }
 }
 
 .journey-wrap {
@@ -144,7 +178,7 @@
   color: var(--ink);
 }
 
-/* Na telefonie pasek etapów skraca się do kropek; podpis zostaje tylko przy bieżącym etapie. */
+/* na telefonie pasek etapów skraca się do kropek, podpis zostaje tylko przy bieżącym etapie */
 @media (max-width: 720px) {
   .journey {
     padding: 10px 16px;
@@ -180,7 +214,7 @@
   color: var(--muted-2);
 }
 
-/* ---------- elementy wspólne ---------- */
+/* elementy wspólne */
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -243,6 +277,30 @@
 }
 .btn--primary:disabled {
   opacity: 0.7;
+}
+.btn--compact {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  gap: 8px;
+}
+.btn--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.btn--danger:hover {
+  background: #8e1c11;
+  border-color: #8e1c11;
+  color: #fff;
+}
+.btn--danger-text {
+  color: var(--danger);
+}
+.btn--danger-text:hover {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .link-button {

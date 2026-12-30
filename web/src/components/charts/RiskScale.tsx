@@ -1,7 +1,7 @@
 interface RiskScaleProps {
-  /** poziom ryzyka na skali 1–7 */
+  /** poziom ryzyka na skali 1-7 */
   level: number;
-  /** słowny opis poziomu, np. „umiarkowane” — trafia do opisu dla czytników ekranu */
+  /** słowny opis poziomu, np. „umiarkowane”, trafia do opisu dla czytników ekranu */
   word: string;
   /** podpis nad skalą; domyślnie „Poziom ryzyka” */
   label?: string;

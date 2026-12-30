@@ -3,7 +3,7 @@ import { ChoiceGroup } from '../fields/ChoiceGroup';
 import { CheckboxField } from '../fields/CheckboxField';
 import { Question } from '../fields/Question';
 
-/** Krok 5 — wykluczenia, ESG, rodzaj instrumentów i waluta. */
+/** Krok 5: wykluczenia, ESG, rodzaj instrumentów i waluta */
 export function StepPreferences() {
   return (
     <>

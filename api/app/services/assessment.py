@@ -1,8 +1,5 @@
-"""
-Ocena ryzyka wyboru użytkownika (ekran 8 ścieżki) — wierna kopia web/src/domain/portfolio/assessment.ts.
-
-Szansę dużej straty podaje model (services/risk_model.py); tutaj z tej jednej liczby budujemy cały ekran:
-wodospad zmian, udział w ryzyku, kryzysy, wachlarz wyników i zdania podsumowania.
+"""Ocena ryzyka wyboru użytkownika, kopia web/src/domain/portfolio/assessment.ts.
+Szansę dużej straty podaje model (services/risk_model.py), z tej jednej liczby budowane są wodospad zmian, udział w ryzyku, kryzysy, wachlarz wyników i zdania podsumowania.
 """
 
 from dataclasses import dataclass
@@ -58,10 +55,8 @@ def build_waterfall(
     a: MarketAssumptions = SAMPLE_ASSUMPTIONS,
     model: RiskModel = DEFAULT_MODEL,
 ) -> list[WaterfallStep]:
-    """
-    „Wodospad”: jak kolejne przesunięcia pieniędzy między grupami zmieniały szansę dużej straty.
-    Każdy krok to przesunięcie z jednej grupy-dawcy do grup-odbiorców; ostatnia wartość jest równa
-    ocenie wersji użytkownika (suma kroków = różnica całkowita).
+    """„Wodospad”: jak kolejne przesunięcia między grupami zmieniają szansę dużej straty.
+    Każdy krok to przesunięcie z grupy-dawcy do grup-odbiorców, ostatnia wartość równa się ocenie wersji użytkownika.
     """
 
     def p(w: Weights) -> float:
@@ -79,8 +74,7 @@ def build_waterfall(
     final_totals = [acc(final[i] for i in g.indexes) for g in GROUPS]
     group_diff = [t - base_totals[gi] for gi, t in enumerate(final_totals)]
 
-    # Wagi wewnątrz grup bierzemy z wersji końcowej (a gdy grupa znika — z propozycji),
-    # dzięki czemu stan po ostatnim kroku jest dokładnie wersją użytkownika.
+    # wagi wewnątrz grup z wersji końcowej (gdy grupa znika, z propozycji), dzięki czemu stan po ostatnim kroku to dokładnie wersja użytkownika
     share = [0.0] * len(base)
     for gi, g in enumerate(GROUPS):
         for i in g.indexes:
@@ -98,7 +92,7 @@ def build_waterfall(
                 w[i] = totals[gi] * share[i]
         return w
 
-    # najpierw największe obniżki; przy remisie — grupa „bezpieczniejsza” (dalej w kolejności)
+    # najpierw największe obniżki, przy remisie grupa bezpieczniejsza (dalej w kolejności)
     donors = sorted(
         (gi for gi in range(len(GROUPS)) if group_diff[gi] < -1e-9),
         key=lambda gi: (group_diff[gi], -gi),

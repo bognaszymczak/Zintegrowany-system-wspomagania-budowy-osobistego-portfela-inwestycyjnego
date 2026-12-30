@@ -1,6 +1,6 @@
 import { GROUPS } from '@/domain/portfolio/instruments';
 
-/** Legenda pierścienia: kolorowy kwadracik, nazwa grupy i udział w procentach. */
+/** Legenda pierścienia: kolor, nazwa grupy i udział w procentach */
 export function GroupLegend({ totals }: { totals: readonly number[] }) {
   return (
     <ul className="legend">

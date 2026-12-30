@@ -1,7 +1,4 @@
-/**
- * Definicja kroków kreatora: teksty nagłówków i lista pól sprawdzanych na każdym kroku.
- * Bez Reacta i bez react-hook-form — dzięki temu da się to testować zwykłym testem jednostkowym.
- */
+/** Definicja kroków kreatora: teksty nagłówków i pola sprawdzane na każdym kroku (bez Reacta, więc testowalne zwykłym testem jednostkowym) */
 import type { FormValues } from './schema';
 
 export type StepNumber = 1 | 2 | 3 | 4 | 5;
@@ -79,7 +76,7 @@ export function stepOfField(path: string): StepNumber | null {
   return step ? step.n : null;
 }
 
-/** Pierwszy krok, na którym są błędy — do przeniesienia użytkownika po nieudanym wysłaniu. */
+/** Pierwszy krok z błędami (dokąd przenieść użytkownika po nieudanym wysłaniu) */
 export function firstStepWithError(errors: Record<string, unknown>): StepNumber | null {
   const keys = Object.keys(errors);
   for (const step of STEPS) {

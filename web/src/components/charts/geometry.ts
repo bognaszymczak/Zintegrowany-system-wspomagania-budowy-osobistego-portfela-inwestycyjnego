@@ -1,4 +1,4 @@
-/** Czyste funkcje geometrii wykresów — bez Reacta, więc łatwe do przetestowania. */
+/** Czyste funkcje geometrii wykresów (bez Reacta, łatwe do testowania) */
 import { GROUPS } from '@/domain/portfolio/instruments';
 
 export const DONUT_RADIUS = 42;
@@ -16,7 +16,7 @@ export interface DonutSegment {
   offset: number;
 }
 
-/** Łuki pierścienia dla czterech grup (kolejność jak w GROUPS); grupy z udziałem 0 pomijamy. */
+/** Łuki pierścienia dla czterech grup (kolejność jak w GROUPS), grupy z udziałem 0 są pomijane */
 export function donutSegments(totals: readonly number[]): DonutSegment[] {
   let start = 0;
   const segments: DonutSegment[] = [];
@@ -40,10 +40,12 @@ export function yearsLabel(n: number): string {
   return last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14) ? `${n} lata` : `${n} lat`;
 }
 
-/**
- * Rozsuwa podpisy ułożone pionowo (np. wartości przy końcu wykresu), żeby się nie nakładały.
- * Zachowuje ich kolejność z wejścia i trzyma wszystko w przedziale [min, max], o ile się mieści.
- */
+/** Do zdań z „po”: „po 1 roku”, „po 2 latach”, „po 7 latach”. */
+export function afterYears(n: number): string {
+  return n === 1 ? 'po 1 roku' : `po ${n} latach`;
+}
+
+/** Rozsuwa podpisy ułożone pionowo, żeby się nie nakładały. Zachowuje ich kolejność i trzyma w przedziale [min, max], jeśli się mieszczą. */
 export function spreadLabels(positions: readonly number[], minGap: number, min: number, max: number): number[] {
   const order = positions.map((position, index) => ({ position, index })).sort((a, b) => a.position - b.position);
   const result = new Array<number>(positions.length).fill(0);
@@ -63,7 +65,7 @@ export function spreadLabels(positions: readonly number[], minGap: number, min: 
   return result;
 }
 
-/** Najmniejszy „ładny” krok osi czasu (w latach), przy którym podpisy są od siebie odsunięte o `minPx`. */
+/** Najmniejszy równy krok osi czasu (w latach), przy którym podpisy są oddalone o co najmniej `minPx` */
 export function yearStep(pxPerYear: number, minPx = 56): number {
   for (const step of [1, 2, 5, 10, 20]) if (pxPerYear * step >= minPx) return step;
   return 20;

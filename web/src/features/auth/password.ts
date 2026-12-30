@@ -1,7 +1,6 @@
 /**
- * Ocena siły hasła — prosta, zrozumiała i bez wysyłania hasła gdziekolwiek.
- * To podpowiedź dla użytkownika, a nie zabezpieczenie: twarde reguły (min. 10 znaków) egzekwuje schemat
- * formularza, a prawdziwą ochroną jest hashowanie hasła w backendzie (scrypt).
+ * Ocena siły hasła. To podpowiedź dla użytkownika, nie zabezpieczenie: twarde reguły (min. 10 znaków) sprawdza schemat formularza,
+ * a hasło jest hashowane w backendzie (scrypt). Hasło nie jest nigdzie wysyłane.
  */
 export const MIN_PASSWORD_LENGTH = 10;
 
@@ -28,7 +27,7 @@ export function passwordStrength(password: string): PasswordStrength {
   if (COMMON.some((word) => lower.includes(word))) points--;
   if (new Set(password).size < 6) points -= 2; // np. „aaaaaaaaaaaa”
 
-  // „Bardzo dobre” wymaga też choć odrobiny różnorodności (np. spacji albo cyfry), nie samej długości.
+  // „Bardzo dobre” wymaga też odrobiny różnorodności (np. spacji albo cyfry), nie samej długości
   if (points >= 3 && classes >= 2) return { score: 3, label: 'Bardzo dobre' };
   if (points >= 2) return { score: 2, label: 'Dobre' };
   return { score: 1, label: 'Słabe' };

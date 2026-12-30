@@ -1,12 +1,7 @@
-"""
-Generator PRZYKŁADOWEJ historii rynku (2008–2025), używany, gdy w bazie nie ma jeszcze prawdziwych danych.
-
-To NIE są notowania. Zwroty są losowane z rozkładu o parametrach z założeń rynkowych (te same wahania i
-korelacje, które widzi silnik), z ustalonym ziarnem — więc wykres jest powtarzalny. Kryzysy 2008, 2020 i 2022
-odtwarzają scenariusze dokładnie, a poza nimi zwroty są dopasowane tak, by w długim okresie rynek rósł
-zgodnie z założeniami (inaczej symulacja dryfowałaby w dół, bo po wstawionych kryzysach nie ma odbić).
-
-Ekran pokazuje użytkownikowi opis źródła (`source`) — w trybie demo mówi on wprost, że to symulacja.
+"""Generator przykładowej historii rynku (2008-2025), używany, gdy w bazie nie ma prawdziwych danych.
+To nie są notowania: zwroty są losowane z rozkładu o parametrach z założeń rynkowych (te same wahania i korelacje co w silniku) ze stałym ziarnem, więc wykres jest powtarzalny.
+Kryzysy 2008, 2020 i 2022 odpowiadają scenariuszom, poza nimi zwroty są dopasowane tak, by w długim okresie rynek rósł zgodnie z założeniami (po wstawionych kryzysach nie ma odbić).
+Opis źródła (`source`) w trybie demo mówi wprost, że to symulacja.
 """
 
 import math
@@ -29,7 +24,7 @@ DEMO_SOURCE = (
 
 
 def inflation_by_year(year: int) -> float:
-    """Roczna inflacja (przykładowa ścieżka: spokojne lata, skok w 2021–2023)."""
+    """Roczna inflacja (przykładowa ścieżka)"""
     if year == 2021:
         return 0.045
     if year == 2022:
@@ -72,7 +67,7 @@ def generate_demo_history(
     returns = np.maximum(-0.6, drift + shocks * monthly_sigma)
     returns[0] = 0.0
 
-    # kryzysy: w oknie czasowym zwroty dają dokładnie zwrot ze scenariusza (z zerowym w sumie szumem)
+    # kryzysy: w oknie czasowym zwroty dają dokładnie zwrot ze scenariusza (z szumem o zerowej sumie)
     in_crisis = np.zeros(n, dtype=bool)
     for crisis in CRISIS_PERIODS:
         scenario = next((s for s in a.scenarios if s.id == crisis.id), None)
@@ -86,8 +81,7 @@ def generate_demo_history(
             wiggle = noise * monthly_sigma[i] * 0.5
             returns[idx, i] = np.exp(math.log(1 + scenario.returns[i]) / len(idx) + wiggle) - 1
 
-    # kalibracja długoterminowa: poza kryzysami przesuwamy zwroty o stałą tak, by cały przebieg rósł
-    # średnio tak, jak mówią założenia (μ − σ²/2 rocznie)
+    # kalibracja długoterminowa: poza kryzysami zwroty są przesunięte o stałą, tak by przebieg rósł średnio zgodnie z założeniami (μ - σ²/2 rocznie)
     free = [k for k in range(1, n) if not in_crisis[k]]
     years = (n - 1) / 12
     for i in range(INSTRUMENT_COUNT):

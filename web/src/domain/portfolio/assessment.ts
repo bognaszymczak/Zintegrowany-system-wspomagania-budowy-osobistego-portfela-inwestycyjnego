@@ -1,14 +1,8 @@
 /**
- * Ocena ryzyka wyboru użytkownika (ekran 5 ścieżki).
- *
- * W WERSJI DEMO oceną zajmuje się model ZASTĘPCZY: rozkład t-Studenta (grube ogony) + korekta
- * „klimatu rynku” (mnożnik wahań w okresach podwyższonej zmienności). Daje sensowne, powtarzalne liczby
- * i pozwala przejść całą ścieżkę bez trenowania modelu.
- *
- * W WERSJI PRODUKCYJNEJ ten sam kontrakt (POST /api/risk-assessment → Assessment) obsługuje prawdziwy
- * model uczenia maszynowego w backendzie (api/app/services/risk_model.py): wczytuje wytrenowany plik
- * modelu, liczy cechy z bazy (zmienność, VIX, krzywa rentowności) i zwraca prawdopodobieństwo dużej straty.
- * Pole `model.kind` mówi ekranowi, z czym ma do czynienia ('demo-analytic' albo 'ml').
+ * Ocena ryzyka wyboru użytkownika.
+ * W wersji demo liczy ją model zastępczy: rozkład t-Studenta (grube ogony) z korektą „klimatu rynku” (mnożnik wahań przy podwyższonej zmienności).
+ * Kontrakt (POST /api/risk-assessment) jest ten sam co dla modelu ML z backendu (api/app/services/risk_model.py),
+ * pole `model.kind` mówi ekranowi, który model policzył wynik ('demo-analytic' albo 'ml').
  */
 import type { Plan } from '../plan';
 import type { RiskProfile } from '../profiles';
@@ -62,7 +56,7 @@ export interface CrisisRow {
   id: string;
   period: string;
   name: string;
-  /** zwrot Twojej wersji i propozycji (ujemny = strata) */
+  /** zwrot wersji użytkownika i propozycji (ujemny = strata) */
   mine: number;
   base: number;
   /** ile zostałoby z kwoty startowej (zł, zaokrąglone do 100) */
@@ -82,7 +76,7 @@ export interface ModelInfo {
   /** okres danych, na których model się uczył */
   trainedOn: string;
   regime: Regime;
-  /** szansa na dużą stratę PRZED korektą klimatu rynku (%) */
+  /** szansa na dużą stratę przed korektą klimatu rynku (%) */
   pLossWithoutRegime: number;
   reliability: 'niska' | 'srednia' | 'wysoka';
   reliabilityNote: string;
@@ -127,7 +121,7 @@ export interface Assessment {
   model: ModelInfo;
 }
 
-/** Szansa (0–1) na stratę większą niż `LOSS_THRESHOLD` w ciągu roku, z korektą klimatu rynku. */
+/** Szansa (0-1) na stratę większą niż `LOSS_THRESHOLD` w ciągu roku, z korektą klimatu rynku. */
 export function lossProbability(
   weights: Weights,
   a: MarketAssumptions = SAMPLE_ASSUMPTIONS,
@@ -148,9 +142,8 @@ function joinPolish(items: string[]): string {
 }
 
 /**
- * „Wodospad”: jak kolejne przesunięcia pieniędzy między grupami zmieniały szansę dużej straty.
- * Każdy krok to przesunięcie z jednej grupy-dawcy do grup-odbiorców; ostatnia wartość jest równa
- * ocenie wersji użytkownika (suma kroków = różnica całkowita).
+ * „Wodospad”: jak kolejne przesunięcia między grupami zmieniają szansę dużej straty.
+ * Każdy krok to przesunięcie z grupy-dawcy do grup-odbiorców, ostatnia wartość równa się ocenie wersji użytkownika.
  */
 export function buildWaterfall(
   base: Weights,
@@ -171,8 +164,7 @@ export function buildWaterfall(
   const finalTotals = GROUPS.map((g) => g.indexes.reduce((s, i) => s + final[i]!, 0));
   const groupDiff = finalTotals.map((t, g) => t - baseTotals[g]!);
 
-  // Wagi wewnątrz grup bierzemy z wersji końcowej (a gdy grupa znika — z propozycji),
-  // dzięki czemu stan po ostatnim kroku jest dokładnie wersją użytkownika.
+  // wagi wewnątrz grup z wersji końcowej (gdy grupa znika, z propozycji), dzięki czemu stan po ostatnim kroku to dokładnie wersja użytkownika
   const share = new Array<number>(base.length).fill(0);
   GROUPS.forEach((g, gi) => {
     for (const i of g.indexes) {
@@ -191,7 +183,7 @@ export function buildWaterfall(
 
   const donors = GROUPS.map((_, gi) => gi)
     .filter((gi) => groupDiff[gi]! < -1e-9)
-    // najpierw największe obniżki; przy remisie — grupa „bezpieczniejsza” (dalej w kolejności)
+    // najpierw największe obniżki, przy remisie grupa bezpieczniejsza (dalej w kolejności)
     .sort((x, y) => groupDiff[x]! - groupDiff[y]! || y - x);
   const receivers = GROUPS.map((_, gi) => gi).filter((gi) => groupDiff[gi]! > 1e-9);
   const totalGain = receivers.reduce((s, gi) => s + groupDiff[gi]!, 0);
@@ -359,7 +351,7 @@ export function assessPortfolio(input: AssessmentInput, a: MarketAssumptions = S
   };
 }
 
-/** 20000 -> „20 000” (twarda spacja). Osobna kopia, żeby moduł nie zależał od niczego poza domeną. */
+/** 20000 → „20 000” (twarda spacja), osobna kopia, żeby moduł nie zależał od niczego poza domeną */
 function formatPln(n: number): string {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 }

@@ -8,6 +8,7 @@ import { Notice } from '@/components/Notice';
 import { CHART_COLORS } from '@/components/charts/colors';
 import { HistoryChart, type HistorySeries } from '@/components/charts/HistoryChart';
 import { RiskScale } from '@/components/charts/RiskScale';
+import { HoldingsList } from '@/components/portfolio/HoldingsList';
 import { LimitList } from '@/components/portfolio/LimitList';
 import { DataNote } from '@/components/ui/DataNote';
 import { KvList } from '@/components/ui/Kv';
@@ -16,21 +17,20 @@ import { Pill } from '@/components/ui/Pill';
 import { Loading, QueryState } from '@/components/ui/QueryState';
 import { Sheet } from '@/components/ui/Sheet';
 import { usePageTitle } from '@/components/usePageTitle';
-import { yearsLabel } from '@/components/charts/geometry';
-import { MAX_WEIGHT, checkLimits, portfolioMetrics, scenarioReturn } from '@/domain/portfolio/engine';
+import { afterYears } from '@/components/charts/geometry';
+import { checkLimits, portfolioMetrics, scenarioReturn } from '@/domain/portfolio/engine';
 import { percentRound, zl } from '@/domain/portfolio/format';
-import { INSTRUMENTS, colorOf } from '@/domain/portfolio/instruments';
 import { pct } from '@/domain/profiles';
 import { useSession } from '@/session/SessionProvider';
 
-/** Ekran 5: szczegóły jednej z trzech propozycji i decyzja „wybieram ten portfel”. */
+/** Ekran 5: szczegóły jednej z trzech propozycji i decyzja „wybieram ten portfel” */
 export function DetailPage() {
   usePageTitle('Szczegóły portfela');
   const { proposalId } = useParams();
   const { profile, level, riskProfile } = useSession();
   const proposals = useProposals(profile?.profileId ?? null, level);
   const assumptions = useAssumptions();
-  if (!profile || !level || !riskProfile) return null; // pilnuje tego RequireProfile
+  if (!profile || !level || !riskProfile) return null; // dostęp pilnuje Protected
 
   return (
     <AppShell stage={3}>
@@ -95,24 +95,7 @@ function DetailView({
       <div className="layout layout--aside-first">
         <div className="layout__main">
           <Sheet title="Z czego się składa" sub="Siedem rodzajów instrumentów w czterech grupach. Udziały sumują się do 100%.">
-            <ul className="holdings">
-              {INSTRUMENTS.map((instrument, index) => {
-                const weight = proposal.weights[index] ?? 0;
-                return (
-                  <li key={instrument.id}>
-                    <span className="holdings__swatch" style={{ background: colorOf(index) }} aria-hidden="true" />
-                    <div className="holdings__text">
-                      <b>{instrument.name}</b>
-                      <span>{instrument.sub}</span>
-                    </div>
-                    <span className="holdings__bar" aria-hidden="true">
-                      <i style={{ width: `${(weight / MAX_WEIGHT) * 100}%`, background: colorOf(index) }} />
-                    </span>
-                    <b className="holdings__pct">{weight}%</b>
-                  </li>
-                );
-              })}
-            </ul>
+            <HoldingsList weights={proposal.weights} />
             <p className="note">
               <Icon name="info" size={18} />
               <span>
@@ -158,7 +141,7 @@ function DetailView({
               <KvList
                 items={[
                   {
-                    label: `Typowy wynik po ${yearsLabel(plan.years)}`,
+                    label: `Typowy wynik ${afterYears(plan.years)}`,
                     value: zl(proposal.medianPLN),
                     sub: `zakres ${Math.round(proposal.p10PLN / 1000)}–${Math.round(proposal.p90PLN / 1000)} tys. zł`,
                   },

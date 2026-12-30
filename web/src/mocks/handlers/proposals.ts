@@ -21,7 +21,7 @@ function profileOr404(profileId: unknown) {
   return profile;
 }
 
-/** Użytkownik może przesunąć profil najwyżej o jeden poziom względem wyniku formularza. */
+/** Profil można przesunąć najwyżej o jeden poziom względem wyniku formularza */
 function checkLevel(level: unknown, formLevel: RiskLevel): RiskLevel {
   if (!isLevel(level) || Math.abs(level - formLevel) > 1) {
     throw new ApiError(422, 'validation_error', 'Niepoprawny poziom profilu.', ['level']);
@@ -95,7 +95,7 @@ export const proposalRoutes: MockRoute[] = [
   {
     method: 'POST',
     path: '/risk-assessment',
-    // dłuższe oczekiwanie pokazuje stan „model analizuje” podczas prezentacji
+    // dłuższe opóźnienie pokazuje stan „model analizuje”
     latencyMs: 900,
     handler: ({ body }) => buildRiskAssessment(body),
   },

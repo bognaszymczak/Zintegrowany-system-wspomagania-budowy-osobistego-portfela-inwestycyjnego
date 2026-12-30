@@ -1,13 +1,6 @@
-"""
-Tabele bazy danych (SQLAlchemy 2.0).
-
-Dwie grupy:
-  • dane użytkowników — users, user_sessions, profiles, choices
-  • dane rynkowe — monthly_returns, macro_monthly, assumptions_snapshots
-    (wypełnia je zadanie app/jobs/ingest.py; backend NIGDY nie woła giełdowych API w trakcie żądania użytkownika)
-
-Domyślnie baza to plik SQLite (zero instalacji). Zmiana na PostgreSQL to zmiana jednej zmiennej DATABASE_URL w .env.
-Tabele tworzą się same przy starcie w trybie dev; w produkcji dodaj migracje (Alembic).
+"""Tabele bazy (SQLAlchemy 2.0).
+Dane użytkowników: users, user_sessions, profiles, choices. Dane rynkowe: monthly_returns, macro_monthly, assumptions_snapshots (wypełnia je app/jobs/ingest.py).
+Domyślnie SQLite, PostgreSQL po zmianie DATABASE_URL w .env. Tabele tworzą się same w trybie dev, na produkcji migracje (Alembic).
 """
 
 import uuid
@@ -29,9 +22,7 @@ class Base(DeclarativeBase):
     pass
 
 
-# ---------------------------------------------------------------------------------------------
-# Dane użytkowników
-# ---------------------------------------------------------------------------------------------
+# dane użytkowników
 
 
 class User(Base):
@@ -40,11 +31,10 @@ class User(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     name: Mapped[str | None] = mapped_column(String(60), nullable=True)
-    # tylko skrót scrypt (patrz security.py) — nigdy hasło
+    # tylko skrót scrypt (security.py), nigdy hasło
     password_hash: Mapped[str] = mapped_column(String(200))
     marketing_opt_in: Mapped[bool] = mapped_column(Boolean, default=False)
-    # kiedy użytkownik złożył obowiązkowe oświadczenia (ma ukończone 18 lat, akceptuje Regulamin, rozumie, że
-    # „to nie jest doradztwo”) — dowód ich złożenia; wszystkie padają w jednym kroku zakładania konta
+    # kiedy użytkownik złożył obowiązkowe oświadczenia (18 lat, Regulamin, „to nie jest doradztwo”), wszystkie w jednym kroku zakładania konta
     accepted_terms_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -61,7 +51,7 @@ class UserSession(Base):
 
 
 class Profile(Base):
-    """Wynik formularza wstępnego: odpowiedzi + obliczony profil. Jedno wypełnienie = jeden wiersz."""
+    """Wynik formularza wstępnego: odpowiedzi i obliczony profil, jedno wypełnienie to jeden wiersz"""
 
     __tablename__ = "profiles"
 
@@ -71,13 +61,13 @@ class Profile(Base):
     scoring: Mapped[dict] = mapped_column(JSON)  # wynik punktacji (wyniki cząstkowe, poziom, ograniczenia)
     plan: Mapped[dict] = mapped_column(JSON)  # plan wyliczony z przedziałów (kwota, wpłata, lata, cel)
     level: Mapped[int] = mapped_column(Integer)
-    # wersja reguł punktacji — gdy zmienicie reguły, stare profile da się odróżnić i policzyć na nowo
+    # wersja reguł punktacji, po ich zmianie stare profile da się odróżnić i policzyć na nowo
     rules_version: Mapped[str] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class Choice(Base):
-    """Portfel zapisany przez użytkownika po ocenie ryzyka („Zapisz ten wybór”)."""
+    """Portfel zapisany przez użytkownika po ocenie ryzyka"""
 
     __tablename__ = "choices"
 
@@ -90,13 +80,11 @@ class Choice(Base):
     saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
-# ---------------------------------------------------------------------------------------------
-# Dane rynkowe (wypełnia app/jobs/ingest.py)
-# ---------------------------------------------------------------------------------------------
+# dane rynkowe (wypełnia app/jobs/ingest.py)
 
 
 class MonthlyReturn(Base):
-    """Miesięczny zwrot instrumentu (ułamek: 0,012 = +1,2%). Klucz: instrument + miesiąc."""
+    """Miesięczny zwrot instrumentu (ułamek: 0,012 = +1,2%), klucz: instrument i miesiąc"""
 
     __tablename__ = "monthly_returns"
 
@@ -107,7 +95,7 @@ class MonthlyReturn(Base):
 
 
 class MacroMonthly(Base):
-    """Szeregi pomocnicze: inflacja i lokaty (miesięczne stopy), VIX (poziom), kurs USD/PLN."""
+    """Szeregi pomocnicze: inflacja i lokaty (miesięczne stopy), VIX (poziom), kurs USD/PLN"""
 
     __tablename__ = "macro_monthly"
 
@@ -120,7 +108,7 @@ class MacroMonthly(Base):
 
 
 class AssumptionsSnapshot(Base):
-    """„Zdjęcie” założeń rynkowych z danego dnia (MarketAssumptions jako JSON). Silnik czyta najnowsze."""
+    """Zdjęcie założeń rynkowych z danego dnia (MarketAssumptions jako JSON), silnik czyta najnowsze"""
 
     __tablename__ = "assumptions_snapshots"
 

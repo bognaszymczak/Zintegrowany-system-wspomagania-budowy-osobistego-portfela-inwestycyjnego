@@ -1,8 +1,7 @@
 /*
-  Tokeny projektu: kolory, promienie, cienie.
-  Wszystkie kolory w aplikacji pochodzą stąd — zmiana palety to zmiana tego jednego pliku.
-  Kontrasty sprawdzone pod WCAG AA (tekst >= 4,5:1; obramowania kontrolek >= 3:1).
-*/
+ * Tokeny projektu: kolory, promienie, cienie.
+ * Kontrasty sprawdzone pod WCAG AA (tekst >= 4,5:1, obramowania kontrolek >= 3:1).
+ */
 :root {
   --font: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 

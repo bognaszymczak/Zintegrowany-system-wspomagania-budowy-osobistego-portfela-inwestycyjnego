@@ -1,4 +1,4 @@
-"""Obowiązkowe oświadczenia przy zakładaniu konta — w tym ukończone 18 lat (czysta logika, bez serwera)."""
+"""Obowiązkowe oświadczenia przy zakładaniu konta, w tym ukończone 18 lat (czysta logika, bez serwera)"""
 
 import pytest
 from pydantic import ValidationError

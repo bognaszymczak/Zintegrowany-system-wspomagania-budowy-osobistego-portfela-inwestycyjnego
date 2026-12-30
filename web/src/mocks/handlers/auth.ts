@@ -4,21 +4,21 @@ import { DEMO_ACCOUNT } from '@/features/auth/demo';
 import type { MockRoute } from '../router';
 import { readJson, removeKey, writeJson } from '../store';
 
-/** Konto demonstracyjne — działa zawsze, nawet po wyczyszczeniu danych przeglądarki. */
+/** Konto demonstracyjne, działa zawsze, także po wyczyszczeniu danych przeglądarki */
 export { DEMO_ACCOUNT };
 
 interface StoredUser extends AuthUser {
-  /** UWAGA: hasło jawnym tekstem tylko w mocku! Prawdziwy backend zapisuje wyłącznie hash. */
+  /** w mocku hasło jest jawnym tekstem, backend zapisuje tylko hash */
   password: string;
 }
 
 const USERS_KEY = 'horyzont.mock.users';
-const SESSION_KEY = 'horyzont.mock.session';
+export const SESSION_KEY = 'horyzont.mock.session';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const MIN_PASSWORD_LENGTH = 10;
 
-/** Ten sam komunikat zwraca prawdziwy backend (api/app/services/consents.py). */
+/** Ten sam komunikat zwraca backend (api/app/services/consents.py) */
 export const ADULT_REQUIRED_MESSAGE =
   'Z Horyzontu mogą korzystać wyłącznie osoby pełnoletnie. Aby założyć konto, potwierdź, że masz ukończone 18 lat.';
 
@@ -33,6 +33,9 @@ function users(): StoredUser[] {
 const publicUser = ({ id, name, email }: StoredUser): AuthUser => ({ id, name, email });
 const normalize = (email: string) => email.trim().toLowerCase();
 
+/** Identyfikator zalogowanego użytkownika (null, gdy nikt się nie zalogował) */
+export const currentUserId = (): string | null => readJson<string | null>('session', SESSION_KEY, null);
+
 export const authRoutes: MockRoute[] = [
   {
     method: 'POST',
@@ -41,7 +44,7 @@ export const authRoutes: MockRoute[] = [
       const b = (body ?? {}) as Partial<RegisterRequest>;
       const email = normalize(String(b.email ?? ''));
       const password = String(b.password ?? '');
-      // tak samo jak backend (api/app/services/consents.py): bez oświadczenia o pełnoletności konto nie powstaje
+      // jak w backendzie: bez oświadczenia o pełnoletności konto nie powstaje
       if (b.adultConfirmed !== true) {
         throw new ApiError(422, 'adult_required', ADULT_REQUIRED_MESSAGE);
       }
@@ -90,7 +93,7 @@ export const authRoutes: MockRoute[] = [
     method: 'GET',
     path: '/auth/me',
     handler: (): AuthResponse => {
-      const id = readJson<string | null>('session', SESSION_KEY, null);
+      const id = currentUserId();
       const user = id ? users().find((u) => u.id === id) : undefined;
       if (!user) throw new ApiError(401, 'unauthorized', 'Zaloguj się, aby kontynuować.');
       return { user: publicUser(user) };

@@ -27,7 +27,7 @@ export function signedPp(n: number, digits = 1): string {
   return n < 0 ? `−${text}` : `+${text}`;
 }
 
-/** Udział (0–1) jako procent bez miejsc po przecinku: 0.677 -> „68%”. */
+/** Udział (0-1) jako procent bez miejsc po przecinku: 0.677 -> „68%”. */
 export function percentRound(x: number): string {
   return `${Math.round(x * 100)}%`;
 }

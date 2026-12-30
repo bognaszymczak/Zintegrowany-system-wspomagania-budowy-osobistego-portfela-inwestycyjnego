@@ -1,11 +1,6 @@
 /**
- * Stan „podróży” użytkownika przez kolejne ekrany: odpowiedzi z formularza, profil,
- * wybrany portfel i udziały po edycji suwakami.
- *
- * Trzymamy go w sessionStorage, więc odświeżenie strony nie kasuje wyników,
- * a zamknięcie karty — tak (dane nie zostają w przeglądarce na zawsze).
- * Gdy dojdzie logowanie z zapisem w bazie, wystarczy podmienić `readStored`/`writeStored`
- * na zapytania do API — reszta aplikacji korzysta wyłącznie z hooka useSession().
+ * Stan ścieżki użytkownika między ekranami: odpowiedzi z formularza, profil, wybrany portfel i udziały.
+ * Trzymany w sessionStorage, więc przeżywa odświeżenie strony, ale nie zamknięcie karty.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ProfileRequest, ProfileResponse } from '@/api/types';
@@ -21,7 +16,7 @@ export interface SessionState {
   /** odpowiedzi w kształcie kontraktu API */
   request: ProfileRequest | null;
   profile: ProfileResponse | null;
-  /** ręczna korekta profilu na ekranie 4 */
+  /** ręczna korekta poziomu profilu */
   levelShift: LevelShift;
   /** id wybranej propozycji portfela */
   proposalId: string | null;
@@ -45,7 +40,7 @@ function readStored(): SessionState {
     const text = sessionStorage.getItem(STORAGE_KEY);
     if (!text) return EMPTY;
     const parsed = JSON.parse(text) as Partial<SessionState> | null;
-    // minimalna kontrola kształtu — uszkodzony zapis ignorujemy
+    // podstawowa kontrola kształtu, uszkodzony zapis jest ignorowany
     if (!parsed || typeof parsed !== 'object' || !parsed.profile?.profileId) return EMPTY;
     return { ...EMPTY, ...parsed };
   } catch {
@@ -57,7 +52,7 @@ function writeStored(state: SessionState) {
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    /* tryb prywatny / brak miejsca — aplikacja działa dalej, tylko bez zapisu */
+    /* tryb prywatny albo brak miejsca: aplikacja działa dalej bez zapisu */
   }
 }
 
@@ -84,7 +79,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const saveOnboarding = useCallback<SessionContextValue['saveOnboarding']>(
     ({ answers, request, profile }) =>
-      // nowy profil unieważnia wszystko, co użytkownik wybrał wcześniej
+      // nowy profil unieważnia wcześniejszy wybór
       setState({ ...EMPTY, answers, request, profile }),
     [],
   );

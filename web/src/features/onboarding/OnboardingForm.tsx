@@ -1,15 +1,8 @@
 /**
- * Kreator formularza wstępnego (5 kroków) — najważniejszy ekran aplikacji.
- *
- * Jak to działa:
- *  1. react-hook-form trzyma wszystkie odpowiedzi; walidację robi schemat Zod (schema.ts).
- *  2. „Dalej” sprawdza TYLKO pola bieżącego kroku (trigger). Dopiero ostatni krok sprawdza całość.
- *  3. Odpowiedzi zapisują się same w localStorage (draft.ts) — można zamknąć kartę i wrócić.
- *  4. Po ostatnim kroku odpowiedzi zamieniamy na kontrakt API (request.ts), wysyłamy hookiem
- *     useSubmitProfile i zapisujemy wynik w sesji (SessionProvider). Potem idziemy do /profil.
- *
- * GDZIE PODŁĄCZYĆ PRAWDZIWY BACKEND: nigdzie tutaj. Ten plik woła useSubmitProfile(),
- * a ten hook woła src/api/endpoints.ts → POST /api/profile. Zmieniasz tylko VITE_USE_MOCKS.
+ * Kreator formularza wstępnego (5 kroków).
+ * react-hook-form trzyma odpowiedzi, walidację robi schemat Zod (schema.ts). „Dalej” sprawdza pola bieżącego kroku, dopiero ostatni krok sprawdza całość.
+ * Odpowiedzi zapisują się w localStorage (draft.ts). Po ostatnim kroku są zamieniane na kontrakt API (request.ts),
+ * wysyłane przez useSubmitProfile, a wynik trafia do sesji (SessionProvider).
  */
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -37,12 +30,12 @@ interface WizardStart {
   maxStep: StepNumber;
 }
 
-/** Przyciski „przykładowe odpowiedzi” pokazujemy tylko w trybie demo/developerskim. */
+/** przyciski z przykładowymi odpowiedziami tylko w trybie demo i dev */
 const SHOW_DEMO_TOOLS = import.meta.env.DEV || USE_MOCKS;
 
 export function OnboardingForm() {
   const session = useSession();
-  // Zmiana `key` montuje kreator od zera — najprostszy, niezawodny sposób na „wyczyść/uzupełnij”.
+  // zmiana `key` montuje kreator od zera (czyszczenie i uzupełnianie odpowiedzi)
   const [instance, setInstance] = useState<{ key: number; start: WizardStart }>(() => ({
     key: 0,
     start: initialStart(session.answers),
@@ -53,7 +46,7 @@ export function OnboardingForm() {
   return <Wizard key={instance.key} start={instance.start} onRestart={restart} />;
 }
 
-/** Skąd startujemy: z odpowiedzi w sesji (powrót z profilu), z szkicu albo od zera. */
+/** Start z odpowiedzi w sesji (powrót z profilu), ze szkicu albo od zera */
 function initialStart(answers: FormValues | null): WizardStart {
   if (answers) return { values: answers, step: 1, maxStep: STEP_COUNT as StepNumber };
   const draft = loadDraft();
@@ -69,9 +62,8 @@ function Wizard({ start, onRestart }: { start: WizardStart; onRestart: (s: Wizar
   const methods = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { ...EMPTY_VALUES, ...start.values },
-    // Walidujemy na żądanie: przy „Dalej” (trigger) i przy wysłaniu. Nie walidujemy przy opuszczeniu
-    // pola, bo znikający komunikat przesuwa układ w trakcie kliknięcia i "gubi" kolejny klik.
-    // Poprawianie błędów obsługują pola (patrz ChoiceGroup, TargetAmountField).
+    // Walidacja na żądanie: przy „Dalej” (trigger) i przy wysłaniu. Nie walidujemy przy opuszczeniu pola,
+    // bo znikający komunikat przesuwa układ w trakcie kliknięcia i gubi kolejny klik. Poprawianie błędów obsługują pola (ChoiceGroup, TargetAmountField).
     mode: 'onSubmit',
     reValidateMode: 'onChange',
   });
@@ -92,7 +84,7 @@ function Wizard({ start, onRestart }: { start: WizardStart; onRestart: (s: Wizar
   const saveStatus = useDraftAutosave(values, step, maxStep, !done);
   const notes = useMemo(() => notesForStep(values, step), [values, step]);
 
-  // Na telefonie lewy panel jest poziomym paskiem — przewijamy go tak, by bieżący krok był widoczny.
+  // na telefonie lewy panel jest poziomym paskiem, przewijamy go do bieżącego kroku
   const railRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const list = railRef.current;
@@ -102,9 +94,8 @@ function Wizard({ start, onRestart }: { start: WizardStart; onRestart: (s: Wizar
     list.scrollLeft += shift - (list.clientWidth - current.offsetWidth) / 2;
   }, [step]);
 
-  // Po zmianie kroku przenosimy fokus na nagłówek — czytnik ekranu ogłasza nowy krok.
-  // Porównujemy z poprzednim krokiem (a nie z flagą „pierwszy raz”), bo w trybie dev React uruchamia efekty
-  // dwa razy przy starcie — przy samym wejściu na formularz fokus ma zostać tam, gdzie był.
+  // Po zmianie kroku fokus trafia na nagłówek (czytnik ekranu ogłasza nowy krok).
+  // Porównanie z poprzednim krokiem zamiast flagi „pierwszy raz”, bo w trybie dev React uruchamia efekty dwa razy przy starcie.
   const headingRef = useRef<HTMLHeadingElement>(null);
   const announcedStep = useRef(step);
   useEffect(() => {
@@ -118,7 +109,7 @@ function Wizard({ start, onRestart }: { start: WizardStart; onRestart: (s: Wizar
   const stepHasErrors = def.fields.some((field) => Boolean(errors[field]));
 
   const goTo = (n: StepNumber) => {
-    if (n > maxStep) return; // nie przeskakujemy do kroków, do których jeszcze nie doszliśmy
+    if (n > maxStep) return; // nie przeskakujemy do kroków, do których użytkownik jeszcze nie doszedł
     setTriedNext(false);
     setStep(n);
   };

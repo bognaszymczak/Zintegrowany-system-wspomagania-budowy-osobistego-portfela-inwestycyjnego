@@ -51,7 +51,7 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-/* Nagłówek kroku dostaje fokus programowo — bez ramki, bo to nie element interaktywny */
+/* nagłówek kroku dostaje fokus programowo, więc bez ramki (to nie element interaktywny) */
 h1[tabindex='-1']:focus {
   outline: none;
 }

@@ -1,7 +1,4 @@
-/**
- * Katalog wszystkich zapytań do backendu — jedno miejsce, jedna funkcja na endpoint.
- * Aby podłączyć nowy endpoint: dodaj typ w types.ts, funkcję tutaj i hook w hooks.ts.
- */
+/** Zapytania do backendu, po jednej funkcji na endpoint */
 import { ApiError, api } from './client';
 import type {
   AssumptionsResponse,
@@ -17,14 +14,16 @@ import type {
   RiskAssessmentResponse,
   SaveChoiceRequest,
   SavedChoice,
+  SavedPlan,
+  SavedPlansResponse,
 } from './types';
 
 export const endpoints = {
-  // ----- konto -----
+  // konto
   register: (body: RegisterRequest) => api<AuthResponse>('POST', '/auth/register', { body }),
   login: (body: LoginRequest) => api<AuthResponse>('POST', '/auth/login', { body }),
   logout: () => api<void>('POST', '/auth/logout'),
-  /** Zwraca zalogowanego użytkownika albo null (brak sesji to nie błąd). */
+  /** Zwraca zalogowanego użytkownika albo null (brak sesji nie jest błędem) */
   me: async (): Promise<AuthUser | null> => {
     try {
       return (await api<AuthResponse>('GET', '/auth/me')).user;
@@ -34,25 +33,28 @@ export const endpoints = {
     }
   },
 
-  // ----- formularz wstępny -----
-  /** Wysyła odpowiedzi z formularza; backend zwraca profil i granice ryzyka. */
+  // formularz wstępny
+  /** Wysyła odpowiedzi z formularza, zwraca profil i granice ryzyka */
   submitProfile: (body: ProfileRequest) => api<ProfileResponse>('POST', '/profile', { body }),
 
-  // ----- propozycje portfeli -----
-  /** Trzy propozycje dla profilu; `level` to poziom po ewentualnej korekcie na ekranie profilu. */
+  // propozycje portfeli
+  /** Trzy propozycje dla profilu, `level` to poziom po korekcie użytkownika */
   getProposals: (profileId: string, level: number) =>
     api<ProposalsResponse>('GET', '/proposals', { query: { profileId, level } }),
 
-  // ----- dane rynkowe (z bazy danych backendu) -----
+  // dane rynkowe
   getAssumptions: () => api<AssumptionsResponse>('GET', '/market/assumptions'),
   getBacktest: (weights: readonly number[]) =>
     api<BacktestResponse>('GET', '/market/backtest', { query: { weights: weights.join(',') } }),
 
-  // ----- zapisany wybór (panel użytkownika) -----
+  // zapisane wybory
   saveChoice: (body: SaveChoiceRequest) => api<SavedChoice>('POST', '/choices', { body }),
+  /** Zapisane plany zalogowanego użytkownika, od najnowszego */
+  getChoices: () => api<SavedPlansResponse>('GET', '/choices'),
+  getChoice: (id: string) => api<SavedPlan>('GET', `/choices/${encodeURIComponent(id)}`),
   deleteChoice: (id: string) => api<void>('DELETE', `/choices/${encodeURIComponent(id)}`),
 
-  // ----- ocena ryzyka (model ML) -----
+  // ocena ryzyka
   assessRisk: (body: RiskAssessmentRequest) =>
     api<RiskAssessmentResponse>('POST', '/risk-assessment', { body }),
 };

@@ -7,7 +7,7 @@ from ..services.dates import previous_month
 
 @dataclass(frozen=True)
 class Observation:
-    date: str  # RRRR-MM-DD
+    date: str  # YYYY-MM-DD
     value: float
 
 
@@ -24,10 +24,8 @@ def month_end_values(observations: list[Observation]) -> dict[str, float]:
 
 
 def monthly_returns(closes: dict[str, float]) -> dict[str, float]:
-    """
-    Zwroty proste z cen na koniec miesiąca: {"2024-03": 0.012, …}.
-    Pierwszy miesiąc nie ma zwrotu (brak poprzedniego), a miesiąc po luce w danych jest pomijany —
-    liczymy tylko zwroty między sąsiednimi miesiącami.
+    """Zwroty proste z cen na koniec miesiąca: {"2024-03": 0.012, …}.
+    Pierwszy miesiąc nie ma zwrotu, a miesiąc po luce w danych jest pomijany (liczymy tylko zwroty między sąsiednimi miesiącami).
     """
     result: dict[str, float] = {}
     for month, close in closes.items():
@@ -38,17 +36,16 @@ def monthly_returns(closes: dict[str, float]) -> dict[str, float]:
 
 
 def only_complete_months(values: dict[str, float], today: str) -> dict[str, float]:
-    """
-    Odrzuca bieżący miesiąc (`today` to RRRR-MM-DD): jego notowania są jeszcze niepełne, więc zwrot byłby
-    cząstkowy i przy następnym pobraniu zmieniłby się. Do bazy trafiają tylko zamknięte miesiące.
+    """Odrzuca bieżący miesiąc (`today` to YYYY-MM-DD), bo jego notowania są niepełne i zwrot zmieniłby się przy następnym pobraniu.
+    Do bazy trafiają tylko zamknięte miesiące.
+
     """
     current = today[:7]
     return {month: value for month, value in values.items() if month < current}
 
 
 def convert_returns_to_pln(usd_returns: dict[str, float], usdpln: dict[str, float]) -> dict[str, float]:
-    """
-    Zwrot w złotych = (1 + zwrot w USD) × (kurs USD/PLN na koniec miesiąca / kurs na koniec poprzedniego) − 1.
+    """Zwrot w złotych = (1 + zwrot w USD) × (kurs USD/PLN na koniec miesiąca / kurs na koniec poprzedniego) - 1.
     Miesiące bez kursu (swojego lub poprzedniego) są pomijane.
     """
     result: dict[str, float] = {}

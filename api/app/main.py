@@ -1,10 +1,9 @@
-"""
-Wejście do backendu. Uruchomienie (z katalogu api/):
+"""Wejście do backendu. Uruchomienie (z katalogu api/):
 
     uvicorn app.main:app --reload --port 8000
 
-Dokumentacja i próbnik endpointów otwierają się pod http://localhost:8000/docs (tylko w trybie dev).
-Front w trybie dev przekazuje adresy /api/* tutaj przez proxy Vite (web/vite.config.ts).
+Dokumentacja API jest pod http://localhost:8000/docs (tylko w trybie dev).
+Front w trybie dev przekazuje /api/* tutaj przez proxy Vite (web/vite.config.ts).
 """
 
 from contextlib import asynccontextmanager
@@ -20,7 +19,7 @@ from .routers import auth, choices, market, profile, proposals
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # w trybie dev tabele tworzą się same; w produkcji użyj migracji (Alembic)
+    # w trybie dev tabele tworzą się same, na produkcji migracje (Alembic)
     if get_settings().is_dev:
         init_db()
     yield

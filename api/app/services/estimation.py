@@ -1,13 +1,8 @@
-"""
-Z historii miesięcznych zwrotów do założeń rynkowych (μ, σ, korelacje, scenariusze kryzysowe).
-
-To jest krok „dane → założenia”, który w wersji produkcyjnej wykonuje zadanie nocne (app/jobs/ingest.py),
-a wynik zapisuje jako „zdjęcie” w tabeli assumptions_snapshots. Silnik portfela dostaje potem zwykły obiekt
-MarketAssumptions — nie wie, czy pochodzi z próbki, czy z estymacji.
-
-Uwaga metodologiczna (do omówienia w pracy): średnia z kilkunastu lat jest bardzo niepewna (przy σ = 15%
-błąd standardowy średniej rocznej to ok. 3,5 p.p.), dlatego oczekiwane zwroty „ściągamy” w stronę wartości
-bazowych (`shrink`). Wahania i korelacje estymujemy z danych wprost.
+"""Z historii miesięcznych zwrotów do założeń rynkowych (μ, σ, korelacje, scenariusze kryzysowe).
+Ten krok wykonuje zadanie cykliczne (app/jobs/ingest.py), a wynik trafia jako zdjęcie do tabeli assumptions_snapshots.
+Silnik dostaje zwykły obiekt MarketAssumptions i nie wie, czy pochodzi z próbki, czy z estymacji.
+Średnia z kilkunastu lat jest bardzo niepewna (przy σ = 15% błąd standardowy średniej rocznej to ok. 3,5 p.p.),
+dlatego oczekiwane zwroty są ściągane w stronę wartości bazowych (`shrink`), a wahania i korelacje estymowane wprost.
 """
 
 import numpy as np
@@ -21,7 +16,10 @@ MIN_MONTHS = 60
 
 
 def regime_from_vix(vix: float) -> Regime:
-    """„Klimat rynku” z poziomu indeksu strachu VIX. Progi i mnożniki są PRZYKŁADOWE — ustalcie i uzasadnijcie."""
+    """„Klimat rynku” z poziomu indeksu VIX.
+    TODO: progi i mnożniki są przykładowe, do skalibrowania na danych historycznych.
+
+    """
     if vix < 16:
         return Regime(id="spokojny", label="spokojny rynek", vix=vix, vol_multiplier=1.0)
     if vix < 28:
@@ -38,10 +36,9 @@ def estimate_assumptions(
     shrink: float = 0.5,
     vix: float | None = None,
 ) -> MarketAssumptions:
-    """
-    `dates` i `returns` to prawdziwe miesiące (bez wiersza „stanu początkowego”): returns[miesiąc][instrument].
+    """`dates` i `returns` to prawdziwe miesiące (bez wiersza stanu początkowego): returns[miesiąc][instrument].
     `shrink` 0 = same dane, 1 = same wartości bazowe (dla oczekiwanych zwrotów).
-    Koszty funduszy (TER) i progi skali ryzyka zostają z `base` — to decyzje, nie wynik estymacji.
+    Koszty funduszy (TER) i progi skali ryzyka zostają z `base`, bo to decyzje, a nie wynik estymacji.
     """
     data = np.asarray(returns, dtype=float)
     if data.ndim != 2 or data.shape[1] != INSTRUMENT_COUNT or data.shape[0] != len(dates):
@@ -58,7 +55,7 @@ def estimate_assumptions(
         corr = np.corrcoef(data, rowvar=False)
     corr = np.where(
         np.isfinite(corr), corr, np.asarray(base.corr)
-    )  # stała seria (np. gotówka) → wartości bazowe
+    )  # stała seria (np. gotówka): wartości bazowe
     corr = np.clip((corr + corr.T) / 2, -1.0, 1.0)
     np.fill_diagonal(corr, 1.0)
 
@@ -72,7 +69,7 @@ def estimate_assumptions(
             rows = data[[present[m] for m in months]]
             measured = (np.prod(1 + rows, axis=0) - 1).tolist()
             scenarios.append(scenario.model_copy(update={"returns": measured}))
-        else:  # okno kryzysu nie mieści się w dostępnej historii — zostaje wartość bazowa
+        else:  # okno kryzysu nie mieści się w dostępnej historii, zostaje wartość bazowa
             scenarios.append(scenario)
 
     return MarketAssumptions(

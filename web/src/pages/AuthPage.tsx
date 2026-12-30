@@ -38,7 +38,7 @@ const YOU_GET = [
   'Ocenę ryzyka Twojego wyboru przez model uczenia maszynowego, z wyjaśnieniem',
 ];
 
-/** Ekran 2: założenie konta albo logowanie. */
+/** Ekran 2: założenie konta albo logowanie */
 export function AuthPage() {
   usePageTitle('Konto');
   const [params] = useSearchParams();
@@ -47,7 +47,7 @@ export function AuthPage() {
   const session = useSession();
   const navigate = useNavigate();
 
-  // Zalogowany użytkownik nie potrzebuje tego ekranu.
+  // zalogowany użytkownik nie potrzebuje tego ekranu
   if (me.data) return <Navigate to={session.profile ? '/profil' : '/formularz'} replace />;
 
   const goOn = () => navigate(session.profile ? '/profil' : '/formularz');
@@ -155,7 +155,7 @@ function RegisterForm({ onDone }: { onDone: () => void }) {
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: REGISTER_DEFAULTS,
-    // Walidacja przy wysłaniu; po pierwszym błędzie pola poprawiają się na bieżąco (jak w formularzu wstępnym).
+    // walidacja przy wysłaniu, po pierwszym błędzie pola poprawiają się na bieżąco (jak w formularzu wstępnym)
     mode: 'onSubmit',
     reValidateMode: 'onChange',
   });

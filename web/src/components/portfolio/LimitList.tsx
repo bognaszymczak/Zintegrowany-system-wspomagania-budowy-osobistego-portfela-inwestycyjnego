@@ -3,7 +3,7 @@ import type { LimitCheck } from '@/domain/portfolio/engine';
 
 /**
  * Lista czterech sprawdzeń granic profilu (udział akcji, największa pozycja, najgorszy rok, wahania).
- * Zielony znacznik = mieści się, bursztynowy wykrzyknik = przekroczone (to ostrzeżenie, nie blokada).
+ * Przekroczenie to ostrzeżenie, nie blokada.
  */
 export function LimitList({ check }: { check: LimitCheck }) {
   return (

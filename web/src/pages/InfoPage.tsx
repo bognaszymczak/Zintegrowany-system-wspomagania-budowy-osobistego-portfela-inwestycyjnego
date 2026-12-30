@@ -7,7 +7,7 @@ import { usePageTitle } from '@/components/usePageTitle';
 interface Doc {
   title: string;
   lead: string;
-  /** dokument prawny w wersji roboczej — pokazujemy ostrzeżenie, że wymaga weryfikacji prawnika */
+  /** dokument prawny w wersji roboczej, pokazujemy ostrzeżenie, że wymaga weryfikacji prawnika */
   draft?: boolean;
   sections: { heading: string; paragraphs: string[] }[];
 }
@@ -15,10 +15,7 @@ interface Doc {
 const DRAFT_WARNING =
   'To wersja robocza przygotowana na potrzeby projektu. Przed uruchomieniem serwisu dla prawdziwych użytkowników treść musi sprawdzić prawnik; miejsca oznaczone w nawiasach kwadratowych trzeba uzupełnić.';
 
-/**
- * Strony informacyjne podlinkowane w stopce i w formularzu konta.
- * Treść trzymamy w jednym miejscu, żeby łatwo ją poprawić (np. po uwagach promotora albo prawnika).
- */
+/** Strony informacyjne linkowane w stopce i w formularzu konta, treść w jednym miejscu */
 const DOCS: Record<string, Doc> = {
   regulamin: {
     title: 'Regulamin',

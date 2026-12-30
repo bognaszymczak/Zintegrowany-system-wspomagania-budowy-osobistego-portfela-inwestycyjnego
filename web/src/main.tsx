@@ -12,7 +12,7 @@ import './styles/form.css';
 import './styles/pages.css';
 import './styles/charts.css';
 
-// Jeden QueryClient na całą aplikację: trzyma odpowiedzi API w pamięci (cache), żeby ekrany nie pytały o to samo dwa razy.
+// jeden QueryClient na całą aplikację (cache odpowiedzi API)
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });

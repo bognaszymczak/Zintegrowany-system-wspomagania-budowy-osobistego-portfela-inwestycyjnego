@@ -1,11 +1,10 @@
-/** Najniższa i najwyższa kwota celu, jaką przyjmujemy w formularzu (w zł). */
+/** Najniższa i najwyższa kwota celu w formularzu (zł) */
 export const MIN_TARGET_PLN = 1_000;
 export const MAX_TARGET_PLN = 100_000_000;
 
 /**
  * Zamienia tekst wpisany przez użytkownika ("100 000", "100000 zł") na liczbę.
- * Zwraca null, jeśli tekst nie jest liczbą całkowitą (kropka i przecinek są odrzucane,
- * bo w polskich zapisach bywają separatorem tysięcy albo dziesiętnym).
+ * Zwraca null, jeśli to nie jest liczba całkowita (kropka i przecinek są odrzucane, bo bywają separatorem tysięcy albo dziesiętnym).
  */
 export function parseMoney(input: string): number | null {
   const cleaned = input.replace(/[\s  ]/g, '').replace(/zł$/i, '');

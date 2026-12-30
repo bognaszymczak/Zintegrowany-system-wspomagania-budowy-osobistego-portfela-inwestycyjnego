@@ -1,8 +1,5 @@
-"""
-Plan oszczędzania wyliczony z odpowiedzi — odpowiednik web/src/domain/plan.ts.
-
-Formularz pyta o przedziały („5–20 tys. zł”), a projekcje potrzebują jednej liczby, więc przyjmujemy wartość
-reprezentatywną (środek przedziału, zaokrąglony). Użytkownik widzi te założenia na ekranie wyceny.
+"""Plan oszczędzania wyliczony z odpowiedzi, odpowiednik web/src/domain/plan.ts.
+Formularz pyta o przedziały, a projekcje potrzebują jednej liczby, więc przyjmujemy wartość reprezentatywną (środek przedziału, zaokrąglony).
 """
 
 from ..schemas import Plan, ProfileRequest
@@ -21,5 +18,5 @@ def plan_from_request(request: ProfileRequest) -> Plan:
     )
 
 
-# Plan użyty w szkicu ekranów — przydatny w testach, które odtwarzają liczby ze szkicu.
+# Plan ze szkicu ekranów, używany w testach
 SKETCH_PLAN = Plan(start_pln=20_000, monthly_pln=500, years=10, target_pln=100_000)

@@ -20,8 +20,8 @@ interface RangeComparisonProps {
 
 /**
  * Porównanie zakresów wyników kilku portfeli na jednej osi.
- * Pasek = zakres 8 z 10 scenariuszy, ciemna kreska = wynik typowy; pionowe linie to suma wpłat i cel.
- * Zbudowane z HTML i procentowych pozycji (a nie z SVG), więc napisy skalują się jak zwykły tekst.
+ * Pasek to zakres 8 z 10 scenariuszy, ciemna kreska to wynik typowy, pionowe linie to suma wpłat i cel.
+ * Zbudowane z HTML i pozycji w procentach (nie z SVG), więc napisy skalują się jak zwykły tekst.
  */
 export function RangeComparison({ rows, paidIn, goal }: RangeComparisonProps) {
   const lows = rows.map((r) => r.p10).concat(paidIn);

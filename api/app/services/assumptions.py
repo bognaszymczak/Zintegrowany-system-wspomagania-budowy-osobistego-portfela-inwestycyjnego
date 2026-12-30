@@ -1,12 +1,7 @@
-"""
-Założenia rynkowe, na których liczy silnik: oczekiwane stopy zwrotu, wahania, korelacje, koszty funduszy,
-scenariusze kryzysowe i „klimat rynku”.
-
-W WERSJI DEMO są to wartości przykładowe (SAMPLE_ASSUMPTIONS) — te same co w
-web/src/domain/portfolio/assumptions.ts. W WERSJI PRODUKCYJNEJ liczy je zadanie nocne
-(app/jobs/ingest.py → services/estimation.py) z historii zapisanej w bazie i zapisuje jako „zdjęcie”
-w tabeli assumptions_snapshots; endpoint GET /api/market/assumptions oddaje najnowsze.
-Silnik nie zmienia się wcale: dostaje po prostu inny obiekt MarketAssumptions.
+"""Założenia rynkowe, na których liczy silnik: oczekiwane zwroty, wahania, korelacje, koszty funduszy, scenariusze kryzysowe i klimat rynku.
+W trybie demo to wartości przykładowe (SAMPLE_ASSUMPTIONS, te same co w web/src/domain/portfolio/assumptions.ts).
+Docelowo liczy je zadanie cykliczne (app/jobs/ingest.py → services/estimation.py) z historii w bazie i zapisuje w tabeli assumptions_snapshots,
+GET /api/market/assumptions oddaje najnowsze.
 """
 
 from datetime import datetime
@@ -55,5 +50,5 @@ SAMPLE_ASSUMPTIONS = MarketAssumptions(
 
 
 def assumptions_at(now: datetime | None = None) -> MarketAssumptions:
-    """Parametry rynkowe „z dzisiejszą datą” — tryb demo, gdy w bazie nie ma jeszcze danych."""
+    """Założenia rynkowe z dzisiejszą datą (tryb demo, gdy w bazie nie ma jeszcze danych)"""
     return SAMPLE_ASSUMPTIONS.model_copy(update={"as_of": today_iso(now)})

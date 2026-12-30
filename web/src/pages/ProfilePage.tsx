@@ -16,18 +16,18 @@ const FIT_OPTIONS: { shift: LevelShift; label: string }[] = [
   { shift: 1, label: 'Odważniej' },
 ];
 
-/** Ekran 3: wynik formularza — profil inwestora, jego granice ryzyka i wyjaśnienie, skąd się wziął. */
+/** Ekran 3: wynik formularza (profil inwestora, jego granice ryzyka i wyjaśnienie, skąd się wziął) */
 export function ProfilePage() {
   usePageTitle('Twój profil');
   const session = useSession();
   const navigate = useNavigate();
   const { profile, request, level, riskProfile, levelShift, answers } = session;
-  if (!profile || !request || !level || !riskProfile) return null; // pilnuje tego RequireProfile
+  if (!profile || !request || !level || !riskProfile) return null; // dostęp pilnuje Protected
 
   const formProfile = profileByLevel(profile.level);
   const cards = scoreCards(request, profile.scores, profile.behaviorCapApplied);
 
-  // „Zmień odpowiedzi”: odtwarzamy zapisane odpowiedzi jako szkic, żeby formularz otworzył się wypełniony.
+  // „Zmień odpowiedzi”: zapisane odpowiedzi wracają jako szkic, żeby formularz otworzył się wypełniony
   const editAnswers = () => {
     if (answers) saveDraft({ values: answers, step: 1, maxStep: 5 });
     navigate('/formularz');

@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
 /**
- * Mierzy szerokość kontenera i śledzi jej zmiany. Wykresy SVG rysujemy w prawdziwych pikselach
- * (a nie skalowanym viewBox-em), dzięki czemu napisy na telefonie mają tę samą wielkość co na komputerze.
+ * Mierzy szerokość kontenera i śledzi zmiany. Wykresy SVG są rysowane w prawdziwych pikselach (nie w skalowanym viewBox), więc napisy mają tę samą wielkość na telefonie i komputerze.
  * Bez ResizeObserver (np. w testach) zostaje szerokość domyślna.
  */
 export function useContainerWidth<T extends HTMLElement>(fallback = 720) {

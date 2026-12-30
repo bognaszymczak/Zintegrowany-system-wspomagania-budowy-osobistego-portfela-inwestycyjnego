@@ -17,15 +17,15 @@ import { formatDatePl } from '@/domain/dates';
 import { plain, percentRound, zl } from '@/domain/portfolio/format';
 import { GOAL_OPTIONS, labelOf } from '@/domain/questionnaire';
 import { pct } from '@/domain/profiles';
-import { yearsLabel } from '@/components/charts/geometry';
+import { afterYears, yearsLabel } from '@/components/charts/geometry';
 import { useSession } from '@/session/SessionProvider';
 
-/** Ekran 4: trzy propozycje portfeli w granicach profilu. */
+/** Ekran 4: trzy propozycje portfeli w granicach profilu */
 export function ProposalsPage() {
   usePageTitle('Trzy propozycje portfeli');
   const { profile, request, level, riskProfile } = useSession();
   const query = useProposals(profile?.profileId ?? null, level);
-  if (!profile || !request || !level || !riskProfile) return null; // pilnuje tego RequireProfile
+  if (!profile || !request || !level || !riskProfile) return null; // dostęp pilnuje Protected
 
   const plan = query.data?.plan ?? profile.plan;
   const goalText = labelOf(GOAL_OPTIONS, request.goal).toLowerCase();
@@ -129,7 +129,7 @@ function ProposalsView({ data }: { data: ProposalsResponse }) {
 function ProposalCard({ proposal, years, goal }: { proposal: ProposalView; years: number; goal: number | null }) {
   const featured = proposal.kind === 'rownowaga';
   const items: KvItem[] = [
-    { label: `Typowy wynik po ${yearsLabel(years)}`, value: zl(proposal.medianPLN) },
+    { label: `Typowy wynik ${afterYears(years)}`, value: zl(proposal.medianPLN) },
     { label: 'Najgorszy rok w symulacji', value: pct(proposal.worstYear, 1) },
   ];
   if (goal !== null && proposal.goalProbability !== null) {
