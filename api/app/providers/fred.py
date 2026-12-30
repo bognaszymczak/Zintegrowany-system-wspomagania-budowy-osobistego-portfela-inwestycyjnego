@@ -1,10 +1,7 @@
-"""
-FRED — baza danych makroekonomicznych Rezerwy Federalnej w St. Louis (https://fred.stlouisfed.org).
-Darmowy klucz API: https://fred.stlouisfed.org/docs/api/api_key.html (zmienna FRED_API_KEY w .env).
-
-Przydatne szeregi: VIXCLS (indeks strachu VIX — do „klimatu rynku”), CPIAUCSL (inflacja w USA),
-DGS10 i T10Y2Y (rentowność 10-latek i nachylenie krzywej — cechy dla modelu ML).
-Pobieranie nie było testowane na żywym API w środowisku, w którym powstał ten szkielet.
+"""FRED, baza danych makroekonomicznych Rezerwy Federalnej w St. Louis (https://fred.stlouisfed.org).
+Darmowy klucz API (FRED_API_KEY w .env): https://fred.stlouisfed.org/docs/api/api_key.html.
+Używane szeregi: VIXCLS (indeks VIX, „klimat rynku”), CPIAUCSL (inflacja w USA), DGS10 i T10Y2Y (rentowność 10-latek i nachylenie krzywej, cechy dla modelu ML).
+TODO: pobieranie nie było jeszcze testowane na prawdziwym API.
 """
 
 from .base import Observation, ProviderError

@@ -6,7 +6,7 @@ interface PillProps {
   children: ReactNode;
 }
 
-/** Mała zaokrąglona plakietka: „Dane przykładowe”, „Środek skali”, „Suma: 100%”. */
+/** Mała zaokrąglona plakietka */
 export function Pill({ tone = 'neutral', children }: PillProps) {
   return <span className={`pill pill--${tone}`}>{children}</span>;
 }

@@ -1,13 +1,8 @@
-"""
-Trzy propozycje portfeli dla każdego z pięciu poziomów profilu.
-
-W WERSJI DEMO to gotowe szablony — te same co w web/src/domain/portfolio/proposals.ts (ręcznie dobrane i
-sprawdzone testami: każdy mieści się w granicach swojego profilu). W WERSJI PRODUKCYJNEJ podmień
-`proposals_for_level` na generator: np. optymalizacja średnia–wariancja z ograniczeniami z profilu
-(maks. udział akcji i pojedynczej pozycji z `RiskProfile`), a model ML lekko koryguje oczekiwane zwroty.
-Reszta (karty, szczegóły, ocena) nie zmienia się, bo czyta tylko `ProposalView`.
-
-Kolejność udziałów: patrz services/instruments.py (świat, USA, EM, obl. skarbowe, obl. korpor., złoto, gotówka).
+"""Trzy propozycje portfeli dla każdego z pięciu poziomów profilu.
+W trybie demo to gotowe szablony (te same co w web/src/domain/portfolio/proposals.ts, sprawdzone testami: każdy mieści się w granicach swojego profilu).
+Docelowo `proposals_for_level` można zastąpić generatorem (np. optymalizacja średnia-wariancja z ograniczeniami z profilu),
+reszta (karty, szczegóły, ocena) czyta tylko `ProposalView`.
+Kolejność udziałów: services/instruments.py (świat, USA, EM, obl. skarbowe, obl. korporacyjne, złoto, gotówka).
 """
 
 import re
@@ -70,7 +65,7 @@ WEIGHTS: dict[int, tuple[list[int], list[int], list[int]]] = {
 
 @dataclass(frozen=True)
 class Proposal:
-    id: str  # np. „L3-rownowaga” — stały identyfikator, trafia do adresu strony szczegółów
+    id: str  # np. „L3-rownowaga”, stały identyfikator widoczny w adresie strony szczegółów
     level: int
     kind: str
     name: str

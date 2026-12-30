@@ -1,7 +1,4 @@
-/**
- * Ikony rysowane jako pojedyncze ścieżki SVG (styl: obrys 1.8–2.2 px, zaokrąglone końce).
- * Nowa ikona = jeden wpis w tabeli PATHS. Bez zewnętrznej biblioteki ikon.
- */
+/** Ikony jako pojedyncze ścieżki SVG. Nowa ikona to jeden wpis w tabeli PATHS. */
 const PATHS = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   info: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 11v5.2M12 7.8v.4',
@@ -23,6 +20,7 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   x: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
   minus: 'M5 12h14',
+  trash: 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5',
   book: 'M4.5 5.5A1.5 1.5 0 016 4h12.5v14.5H6a1.5 1.5 0 00-1.5 1.5V5.5zM4.5 20A1.5 1.5 0 006 21.5h12.5',
   // ikony celów z formularza
   'goal-poduszka': 'M12 3l7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6L12 3z',

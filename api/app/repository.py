@@ -1,8 +1,5 @@
-"""
-Dostęp do bazy w jednym miejscu: routery wołają te funkcje i nie piszą zapytań SQL samodzielnie.
-
-Dzięki temu wymiana bazy (SQLite → PostgreSQL), dopisanie cache’u albo test na atrapie danych dotyczą jednego pliku.
-Funkcje dostają gotową sesję bazy (`db`) — o jej otwieraniu i zamykaniu dba app/db/session.py.
+"""Dostęp do bazy w jednym miejscu: routery wołają te funkcje i nie piszą zapytań SQL samodzielnie.
+Funkcje dostają gotową sesję (`db`), jej otwieraniem i zamykaniem zajmuje się app/db/session.py.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -12,7 +9,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .config import Settings
-from .db.models import AssumptionsSnapshot, MacroMonthly, MonthlyReturn, Profile, User, UserSession, utcnow
+from .db.models import (
+    AssumptionsSnapshot,
+    Choice,
+    MacroMonthly,
+    MonthlyReturn,
+    Profile,
+    User,
+    UserSession,
+    utcnow,
+)
 from .errors import ApiError
 from .schemas import MarketAssumptions
 from .security import hash_token, new_session_token
@@ -30,13 +36,11 @@ from .services.instruments import INSTRUMENT_COUNT, INSTRUMENT_IDS
 
 
 def _aware(moment: datetime) -> datetime:
-    """SQLite oddaje daty bez strefy czasowej — traktujemy je jako UTC."""
+    """SQLite oddaje daty bez strefy czasowej, traktujemy je jako UTC"""
     return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
 
 
-# ---------------------------------------------------------------------------------------------
-# Konta i sesje
-# ---------------------------------------------------------------------------------------------
+# konta i sesje
 
 
 def find_user_by_email(db: Session, email: str) -> User | None:
@@ -44,7 +48,7 @@ def find_user_by_email(db: Session, email: str) -> User | None:
 
 
 def create_session(db: Session, user: User, days: int) -> str:
-    """Zakłada sesję i zwraca token do ciasteczka (w bazie ląduje tylko jego skrót)."""
+    """Zakłada sesję i zwraca token do ciasteczka (w bazie zapisany jest tylko jego skrót)"""
     token, digest = new_session_token()
     db.add(UserSession(user_id=user.id, token_hash=digest, expires_at=utcnow() + timedelta(days=days)))
     db.commit()
@@ -65,26 +69,41 @@ def delete_session(db: Session, token: str) -> None:
         db.commit()
 
 
-# ---------------------------------------------------------------------------------------------
-# Profile i wybory
-# ---------------------------------------------------------------------------------------------
+# profile i wybory
 
 
 def get_profile_of(db: Session, profile_id: str, user: User) -> Profile:
-    """Profil należący do użytkownika; cudzy lub nieistniejący to ten sam błąd 404 (nie zdradzamy, które istnieją)."""
+    """Profil należący do użytkownika, cudzy i nieistniejący dają ten sam błąd 404"""
     row = db.get(Profile, profile_id)
     if row is None or row.user_id != user.id:
         raise ApiError(404, "profile_not_found", "Nie znaleziono profilu. Wypełnij formularz jeszcze raz.")
     return row
 
 
-# ---------------------------------------------------------------------------------------------
-# Dane rynkowe
-# ---------------------------------------------------------------------------------------------
+def get_choice_of(db: Session, choice_id: str, user: User) -> Choice:
+    """Zapisany wybór należący do użytkownika, cudzy i nieistniejący dają ten sam błąd 404"""
+    row = db.get(Choice, choice_id)
+    if row is None or row.user_id != user.id:
+        raise ApiError(404, "not_found", "Nie znaleziono zapisanego wyboru.")
+    return row
+
+
+def list_choices_of(db: Session, user: User) -> list[tuple[Choice, Profile]]:
+    """Zapisane wybory użytkownika razem z profilami, od najnowszego"""
+    rows = db.execute(
+        select(Choice, Profile)
+        .join(Profile, Choice.profile_id == Profile.id)
+        .where(Choice.user_id == user.id)
+        .order_by(Choice.saved_at.desc(), Choice.id)
+    ).all()
+    return [(choice, profile) for choice, profile in rows]
+
+
+# dane rynkowe
 
 
 def market_missing() -> ApiError:
-    # za każdym razem nowy obiekt: wyjątek rzucany wielokrotnie gromadziłby ślad stosu i trzymał dane starych żądań
+    # za każdym razem nowy obiekt, bo wyjątek rzucany wielokrotnie gromadziłby ślad stosu i dane starych żądań
     return ApiError(
         503, "market_data_missing", "Brak aktualnych danych rynkowych. Spróbuj ponownie za jakiś czas."
     )
@@ -96,7 +115,7 @@ def latest_assumptions(db: Session) -> MarketAssumptions | None:
 
 
 def get_assumptions(db: Session, settings: Settings) -> MarketAssumptions:
-    """Najnowsze założenia z bazy; bez nich — dane przykładowe (jeśli dozwolone w ustawieniach) albo błąd 503."""
+    """Najnowsze założenia z bazy, bez nich dane przykładowe (jeśli dozwolone w ustawieniach) albo błąd 503"""
     snapshot = latest_assumptions(db)
     if snapshot is not None:
         return snapshot
@@ -106,7 +125,7 @@ def get_assumptions(db: Session, settings: Settings) -> MarketAssumptions:
 
 
 def load_history(db: Session) -> MonthlyHistory | None:
-    """Historia z bazy jako MonthlyHistory albo None, gdy dane są niekompletne (brak instrumentu lub luki w miesiącach)."""
+    """Historia z bazy jako MonthlyHistory albo None, gdy dane są niekompletne (brak instrumentu lub luki w miesiącach)"""
     rows = db.execute(
         select(MonthlyReturn.instrument_id, MonthlyReturn.month, MonthlyReturn.ret, MonthlyReturn.source)
     ).all()
@@ -126,7 +145,7 @@ def load_history(db: Session) -> MonthlyHistory | None:
         macro.setdefault(series, {})[month] = value
 
     def monthly_rate(series: str, month: str, fallback_annual: float) -> float:
-        # brak wartości w bazie → przykładowa ścieżka roczna (patrz demo_history)
+        # brak wartości w bazie: przykładowa ścieżka roczna (demo_history)
         return macro.get(series, {}).get(month, annual_to_monthly(fallback_annual))
 
     dates = [previous_month(complete[0]), *complete]
@@ -135,7 +154,7 @@ def load_history(db: Session) -> MonthlyHistory | None:
     deposit = [0.0] + [monthly_rate("deposit_pl", m, deposit_by_year(int(m[:4]))) for m in complete]
 
     if sources == {"demo"}:
-        source = DEMO_SOURCE  # w bazie są tylko dane z generatora — mówimy o tym wprost
+        source = DEMO_SOURCE  # w bazie są tylko dane z generatora, mówimy o tym wprost
     else:
         has_macro = bool(macro.get("inflation_pl")) and bool(macro.get("deposit_pl"))
         source = f"Miesięczne zwroty z bazy danych aplikacji (źródło: {', '.join(sorted(sources))}). " + (

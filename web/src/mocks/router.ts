@@ -1,11 +1,6 @@
 /**
- * Mock backendu. Działa w przeglądarce, dopóki nie ustawisz VITE_USE_MOCKS=false (domyślnie jest włączony).
- *
- * Każdy handler odpowiada jednemu endpointowi z api/endpoints.ts i zwraca DOKŁADNIE ten
- * kształt danych, który zwróci prawdziwy backend (typy z api/types.ts). Handlery korzystają
- * z tej samej logiki domenowej co aplikacja (src/domain), więc liczby na ekranach są spójne.
- *
- * Przejście na prawdziwe API: ustaw VITE_USE_MOCKS=false — ten plik przestaje być ładowany.
+ * Mock backendu, działa w przeglądarce, dopóki nie ustawiono VITE_USE_MOCKS=false.
+ * Każdy handler odpowiada jednemu endpointowi z api/endpoints.ts i zwraca ten sam kształt danych co backend (typy z api/types.ts).
  */
 import { ApiError, type HttpMethod, type RequestOptions } from '@/api/client';
 import { authRoutes } from './handlers/auth';
@@ -14,7 +9,7 @@ import { marketRoutes } from './handlers/market';
 import { profileRoutes } from './handlers/profile';
 import { proposalRoutes } from './handlers/proposals';
 
-/** Zapytanie widziane przez handler: to, co wysłał klient, plus parametry ze ścieżki (np. :id). */
+/** Zapytanie widziane przez handler: dane od klienta plus parametry ze ścieżki (np. :id) */
 export type MockRequest = RequestOptions & { params?: Record<string, string> };
 
 export type MockHandler = (request: MockRequest) => unknown;
@@ -30,12 +25,12 @@ export interface MockRoute {
 
 const ROUTES: MockRoute[] = [...authRoutes, ...profileRoutes, ...proposalRoutes, ...choiceRoutes, ...marketRoutes];
 
-/** Opóźnienie udające sieć — dzięki niemu widać stany „ładowanie” podczas prezentacji. */
+/** Opóźnienie udające sieć, dzięki niemu widać stany ładowania */
 const DEFAULT_LATENCY_MS = 450;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Dopasowuje ścieżkę do wzorca (/choices/:id) i zwraca parametry albo null, gdy się nie zgadza. */
+/** Dopasowuje ścieżkę do wzorca (/choices/:id), zwraca parametry albo null */
 export function matchPath(pattern: string, path: string): Record<string, string> | null {
   const expected = pattern.split('/');
   const actual = path.split('/');

@@ -1,7 +1,6 @@
-### Próbnik endpointów — rozszerzenie VS Code „REST Client” (humao.rest-client).
-### Kliknij „Send Request” nad wybraną linią ###. Ciasteczko sesji REST Client zapamiętuje sam,
-### więc najpierw wykonaj logowanie, a potem pozostałe zapytania (od góry do dołu).
-### Najpierw: uruchom serwer (uvicorn app.main:app --reload --port 8000) i dane (python -m app.jobs.ingest --demo-seed).
+# Próbnik endpointów dla rozszerzenia VS Code „REST Client” (humao.rest-client).
+# Zapytania uruchamiamy od góry do dołu, ciasteczko sesji zapamiętuje rozszerzenie, więc najpierw logowanie.
+# Wcześniej: serwer (uvicorn app.main:app --reload --port 8000) i dane (python -m app.jobs.ingest --demo-seed).
 
 @host = http://localhost:8000/api
 
@@ -31,7 +30,7 @@ Content-Type: application/json
 ### 2. Kto jest zalogowany?
 GET {{host}}/auth/me
 
-### 3. Formularz wstępny — dokładnie to, co wysyła front po 5. kroku
+### 3. Formularz wstępny (to samo, co wysyła formularz w aplikacji)
 # @name profile
 POST {{host}}/profile
 Content-Type: application/json
@@ -92,12 +91,18 @@ Content-Type: application/json
   "weights": [20, 20, 6, 18, 8, 15, 13]
 }
 
-### 8. Usunięcie zapisanego wyboru
+### 8. Lista zapisanych planów zalogowanego użytkownika (najnowszy pierwszy)
+GET {{host}}/choices
+
+### 9. Jeden zapisany plan z policzonymi liczbami (ryzyko, wynik, limity)
 @choiceId = {{choice.response.body.id}}
 
+GET {{host}}/choices/{{choiceId}}
+
+### 10. Usunięcie zapisanego wyboru
 DELETE {{host}}/choices/{{choiceId}}
 
-### 9. Błąd walidacji (udziały nie sumują się do 100) — front dostaje {code, message, fields}
+### 11. Błąd walidacji (udziały nie sumują się do 100), odpowiedź ma postać {code, message, fields}
 POST {{host}}/risk-assessment
 Content-Type: application/json
 
@@ -108,5 +113,5 @@ Content-Type: application/json
   "weights": [20, 20, 6, 18, 8, 15, 14]
 }
 
-### 10. Wylogowanie
+### 12. Wylogowanie
 POST {{host}}/auth/logout

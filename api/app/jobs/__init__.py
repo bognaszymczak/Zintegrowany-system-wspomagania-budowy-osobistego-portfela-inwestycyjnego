@@ -1,1 +1,1 @@
-"""Zadania uruchamiane z terminala albo z crona (nie z przeglądarki). Patrz ingest.py."""
+"""Zadania uruchamiane z terminala albo crona (patrz ingest.py)"""

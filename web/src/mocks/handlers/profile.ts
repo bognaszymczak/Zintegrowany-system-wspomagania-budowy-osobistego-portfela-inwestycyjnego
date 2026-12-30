@@ -27,10 +27,7 @@ import { rememberProfile } from '../profileStore';
 const inList = (list: readonly { readonly value: string }[], value: unknown) =>
   list.some((o) => o.value === value);
 
-/**
- * Sprawdza kształt żądania tak, jak zrobi to backend (pydantic zwraca wtedy HTTP 422).
- * Zwraca listę pól z błędami; pusta lista = żądanie poprawne.
- */
+/** Sprawdza kształt żądania jak backend (Pydantic zwraca wtedy HTTP 422), zwraca listę pól z błędami */
 export function invalidProfileFields(body: unknown): string[] {
   const b = (body ?? {}) as Record<string, unknown>;
   const bad: string[] = [];
@@ -79,7 +76,7 @@ export function buildProfileResponse(request: ProfileRequest, now = new Date()):
   counter += 1;
   return {
     ...scoring,
-    // „mock-L3-…”: poziom zaszyty w identyfikatorze pozwala innym mockom odtworzyć profil po odświeżeniu strony
+    // „mock-L3-…”: poziom w identyfikatorze pozwala innym mockom odtworzyć profil po odświeżeniu strony
     profileId: `mock-L${scoring.level}-${now.getTime().toString(36)}${counter}`,
     name: profile.name,
     limits: {
@@ -102,8 +99,9 @@ export const profileRoutes: MockRoute[] = [
       if (bad.length > 0) {
         throw new ApiError(422, 'validation_error', 'Wysłane dane są niepoprawne.', bad);
       }
-      const response = buildProfileResponse(body as ProfileRequest);
-      rememberProfile(response);
+      const request = body as ProfileRequest;
+      const response = buildProfileResponse(request);
+      rememberProfile(response, request.goal);
       return response;
     },
   },

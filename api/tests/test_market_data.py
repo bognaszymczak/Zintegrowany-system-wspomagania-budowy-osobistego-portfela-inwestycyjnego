@@ -70,7 +70,7 @@ class TestSymulacjaWsteczna:
         assert sim.sp500[at("2008-12")] / sim.sp500[at("2007-12")] - 1 == pytest.approx(-0.37, abs=0.01)
 
     def test_portfel_w_kryzysach_traci_tyle_co_mowi_scenariusz(self):
-        # kryzysy na pełny rok kalendarzowy (2008, 2022): dokładnie; 2020 (luty–marzec) po styczniowym dryfie: w przybliżeniu
+        # kryzysy na pełny rok kalendarzowy (2008, 2022): dokładnie; 2020 (luty-marzec) po styczniowym dryfie: w przybliżeniu
         for crisis_id, first, last, tolerance in (
             ("y2008", "2007-12", "2008-12", 1e-6),
             ("y2022", "2021-12", "2022-12", 1e-6),
@@ -206,7 +206,7 @@ class TestEstymacja:
     def test_okno_kryzysu_poza_historia_zostawia_wartosci_bazowe(self):
         short = estimate_assumptions(
             history.dates[100:], history.returns[100:], as_of="x"
-        )  # od 2016 — bez 2008
+        )  # od 2016, bez 2008
         y2008 = next(s for s in short.scenarios if s.id == "y2008")
         assert y2008.returns == SAMPLE_ASSUMPTIONS.scenarios[0].returns
 

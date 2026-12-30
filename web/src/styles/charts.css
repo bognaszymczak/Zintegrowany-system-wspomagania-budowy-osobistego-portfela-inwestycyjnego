@@ -1,10 +1,9 @@
-/* ==========================================================================
-   Wykresy i drobne wizualizacje.
-   Kolory serii wykresów liniowych przychodzą z components/charts/colors.ts;
-   tutaj są tylko style tekstów, siatek i pasków.
-   ========================================================================== */
+/*
+ * Wykresy i drobne wizualizacje.
+ * Kolory serii pochodzą z components/charts/colors.ts, tutaj są style tekstów, siatek i pasków.
+ */
 
-/* ---------- wspólne: wykresy rysowane w SVG ---------- */
+/* wspólne: wykresy rysowane w SVG */
 .chart {
   width: 100%;
   min-width: 0;
@@ -53,7 +52,7 @@
   font-weight: 800;
 }
 
-/* ---------- pierścień i legenda ---------- */
+/* pierścień i legenda */
 .donut {
   display: block;
   flex: none;
@@ -100,7 +99,7 @@
   font-weight: 800;
 }
 
-/* ---------- skala ryzyka 1–7 ---------- */
+/* skala ryzyka 1-7 */
 .riskscale {
   display: flex;
   flex-direction: column;
@@ -158,7 +157,7 @@
   box-shadow: inset 0 0 0 1.5px rgba(122, 65, 0, 0.35);
 }
 
-/* ---------- „wodospad”: skąd bierze się zmiana szansy na stratę ---------- */
+/* „wodospad”: skąd bierze się zmiana szansy na stratę */
 .waterfall {
   display: flex;
   flex-direction: column;
@@ -214,7 +213,7 @@
   white-space: nowrap;
 }
 
-/* ---------- udział w pieniądzach a udział w ryzyku ---------- */
+/* udział w pieniądzach a udział w ryzyku */
 .contrib {
   display: flex;
   flex-direction: column;
@@ -289,7 +288,7 @@
   border-radius: 99px;
 }
 
-/* ---------- porównanie zakresów wyników kilku portfeli ---------- */
+/* porównanie zakresów wyników kilku portfeli */
 .rc {
   display: flex;
   flex-direction: column;

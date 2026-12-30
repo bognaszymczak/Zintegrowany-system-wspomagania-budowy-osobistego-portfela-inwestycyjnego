@@ -8,7 +8,7 @@ interface QuestionProps {
   /** dopisek przy tytule, np. „opcjonalnie” */
   note?: string;
   hint?: ReactNode;
-  /** komunikat błędu — pojawia się pod pytaniem i jest odczytywany przez czytniki ekranu */
+  /** komunikat błędu pod pytaniem (czytany przez czytniki ekranu) */
   error?: string;
   children: ReactNode;
 }

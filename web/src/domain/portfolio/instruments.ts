@@ -1,10 +1,7 @@
 /**
- * Siedem instrumentów w czterech grupach — „słownik” całej aplikacji.
- * Kolejność w tablicach jest stała: wszystkie wektory udziałów (`weights`) mają długość 7
- * i trzymają się dokładnie tej kolejności. Backend używa tej samej (api/app/services/instruments.py).
- *
- * Instrumenty to „odpowiedniki” funduszy ETF. Konkretne produkty (ISIN, ticker) dopisujesz
- * w polu `proxy` — używa go zadanie pobierające dane giełdowe, gdy pójdziecie w stronę prawdziwych danych.
+ * Siedem instrumentów w czterech grupach.
+ * Kolejność w tablicach jest stała: wszystkie wektory udziałów (`weights`) mają długość 7 i trzymają się tej kolejności (tak samo w api/app/services/instruments.py).
+ * Instrumenty to odpowiedniki funduszy ETF, konkretne symbole są w polu `proxy` (używa go zadanie pobierające dane giełdowe).
  */
 export type GroupId = 'akcje' | 'obligacje' | 'zloto' | 'gotowka';
 
@@ -57,7 +54,7 @@ export function colorOf(instrumentIndex: number): string {
   return groupOf(instrumentIndex).color;
 }
 
-/** Słowne nazwy poziomu ryzyka na skali 1–7 (indeks 0 jest pusty — skala zaczyna się od 1). */
+/** Słowne nazwy poziomu ryzyka na skali 1-7 (indeks 0 jest pusty, skala zaczyna się od 1) */
 export const RISK_WORDS = [
   '',
   'bardzo niskie',

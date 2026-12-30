@@ -1,16 +1,13 @@
-"""
-Zadanie „pobierz dane rynkowe i przelicz założenia”. Uruchamiasz je z katalogu api/:
+"""Zadanie: pobierz dane rynkowe i przelicz założenia. Uruchamiane z katalogu api/:
 
-    python -m app.jobs.ingest --demo-seed   # NA START: dane przykładowe + konto demo (bez żadnych kluczy API)
-    python -m app.jobs.ingest --fetch       # prawdziwe dane z Alpha Vantage / NBP / FRED (wymaga kluczy w .env)
-    python -m app.jobs.ingest --recompute   # tylko przelicz założenia z historii, która już jest w bazie
+    python -m app.jobs.ingest --demo-seed   # dane przykładowe i konto demo (bez kluczy API)
+    python -m app.jobs.ingest --fetch       # prawdziwe dane z Alpha Vantage / NBP / FRED (klucze w .env)
+    python -m app.jobs.ingest --recompute   # przeliczenie założeń z historii, która jest już w bazie
 
-W produkcji `--fetch` uruchamia cron raz na dobę (np. `15 3 * * * cd /app/api && python -m app.jobs.ingest --fetch`).
-Przepływ danych:  zewnętrzne API → tabele monthly_returns / macro_monthly → założenia (assumptions_snapshots)
-→ silnik. Endpointy użytkownika czytają WYŁĄCZNIE z bazy.
-
-SZKIELET: część `--fetch` nie była uruchamiana na żywych API (w środowisku, w którym powstał kod, nie było dostępu
-do sieci). Przed pierwszym użyciem uruchom ją na jednym instrumencie i sprawdź wynik w bazie.
+Na produkcji `--fetch` może uruchamiać cron raz na dobę.
+Przepływ: zewnętrzne API → monthly_returns / macro_monthly → założenia (assumptions_snapshots) → silnik.
+Endpointy użytkownika czytają tylko z bazy.
+TODO: `--fetch` nie był jeszcze uruchamiany na prawdziwych API, sprawdzić na jednym instrumencie i porównać wynik w bazie.
 """
 
 import argparse
@@ -32,8 +29,7 @@ from ..services.demo_history import generate_demo_history
 from ..services.estimation import estimate_assumptions
 from ..services.instruments import INSTRUMENT_IDS
 
-# Notowane w USA ETF-y z historią sięgającą 2008 r. — odpowiedniki siedmiu instrumentów aplikacji.
-# Zamień na własne symbole (np. fundusze UCITS z giełdy w Londynie), jeśli chcesz dokładniejszego odwzorowania.
+# Notowane w USA ETF-y z historią od 2008 r., odpowiedniki siedmiu instrumentów aplikacji (można podmienić np. na fundusze UCITS)
 ETF_SYMBOLS = {
     "akcje-swiat": "ACWI",
     "akcje-usa": "SPY",
@@ -62,7 +58,7 @@ def save_macro(db: Session, series: str, values: dict[str, float], source: str) 
 
 
 def recompute_assumptions(db: Session) -> str:
-    """Liczy założenia z historii w bazie i zapisuje „zdjęcie” z dzisiejszą datą. Zwraca opis do wydruku."""
+    """Liczy założenia z historii w bazie i zapisuje zdjęcie z dzisiejszą datą, zwraca opis do wydruku"""
     history = load_history(db)
     if history is None:
         return "Za mało danych w bazie (brak instrumentu albo luki w miesiącach) — założeń nie przeliczono."
@@ -94,9 +90,9 @@ def ensure_demo_user(db: Session) -> None:
 
 
 def seed_demo(db: Session, settings: Settings) -> None:
-    """Zapisuje do bazy przykładową historię (generator) i konto demo — aplikacja działa od razu, bez kluczy API."""
+    """Zapisuje do bazy przykładową historię (generator) i konto demo, żeby aplikacja działała od razu bez kluczy API"""
     if not settings.is_dev:
-        # konto demo ma jawne hasło (jest w README), więc nie może powstać w bazie produkcyjnej
+        # konto demo ma jawne hasło, więc nie może powstać w bazie produkcyjnej
         raise SystemExit(
             "--demo-seed działa tylko przy APP_ENV=dev (zakłada publiczne konto demo z jawnym hasłem)."
         )
@@ -129,7 +125,7 @@ def fetch_real(db: Session, settings: Settings) -> None:
     usdpln = month_end_values(nbp.fetch_usdpln(HISTORY_START, today))
     save_macro(db, "usdpln", usdpln, "nbp")
 
-    # dane przykładowe zastępujemy dopiero, gdy kurs jest pobrany (żeby nie zostawić bazy w połowie pusto)
+    # dane przykładowe zastępujemy dopiero po pobraniu kursu, żeby nie zostawić pustej bazy
     db.execute(delete(MonthlyReturn).where(MonthlyReturn.source == "demo"))
     db.execute(delete(MacroMonthly).where(MacroMonthly.source == "demo"))
 
@@ -150,8 +146,8 @@ def fetch_real(db: Session, settings: Settings) -> None:
     else:
         print("Pominięto VIX (brak FRED_API_KEY) — „klimat rynku” zostanie wzięty z wartości bazowych.")
 
-    # TODO (do zrobienia w pracy): inflation_pl i deposit_pl — miesięczne stopy z GUS (BDL) i NBP.
-    # Dopóki ich nie ma, symulacja używa przykładowej ścieżki inflacji i lokat (opisane w polu `source` wykresu).
+    # TODO: inflation_pl i deposit_pl (miesięczne stopy z GUS/BDL i NBP).
+    # Do tego czasu symulacja używa przykładowej ścieżki inflacji i lokat (opis w polu `source` wykresu).
     db.commit()
     print(recompute_assumptions(db))
 

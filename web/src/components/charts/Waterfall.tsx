@@ -3,8 +3,8 @@ import { dec, signedPp } from '@/domain/portfolio/format';
 
 /**
  * „Wodospad”: od szansy dużej straty w propozycji (góra) do szansy w wersji użytkownika (dół).
- * Każdy pośredni krok to przesunięcie pieniędzy między grupami i jego wpływ w punktach procentowych.
- * Bursztynowy pasek = ryzyko rośnie, zielonkawy = maleje.
+ * Pośrednie kroki to przesunięcia między grupami i ich wpływ w punktach procentowych.
+ * Bursztynowy pasek: ryzyko rośnie, zielonkawy: maleje.
  */
 export function Waterfall({ steps }: { steps: readonly WaterfallStep[] }) {
   const top = Math.max(...steps.map((s) => s.value), 0.1) * 1.18;

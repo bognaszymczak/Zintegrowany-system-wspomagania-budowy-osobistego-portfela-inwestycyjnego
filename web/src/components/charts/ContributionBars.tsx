@@ -1,9 +1,6 @@
 import type { RiskContribution } from '@/domain/portfolio/assessment';
 
-/**
- * Dla każdej grupy dwa paski: ile to pieniędzy (jasny) i ile ryzyka (ciemny).
- * Różnica między nimi pokazuje, że np. akcje to 46% pieniędzy, ale 82% ryzyka.
- */
+/** Dla każdej grupy dwa paski: udział w pieniądzach (jasny) i w ryzyku (ciemny) */
 export function ContributionBars({ items }: { items: readonly RiskContribution[] }) {
   return (
     <div className="contrib">

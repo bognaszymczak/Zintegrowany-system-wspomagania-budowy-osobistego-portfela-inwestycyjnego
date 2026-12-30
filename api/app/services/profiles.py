@@ -1,4 +1,4 @@
-"""Pięć poziomów profilu inwestora i ich granice ryzyka — odpowiednik web/src/domain/profiles.ts."""
+"""Pięć poziomów profilu inwestora i ich granice ryzyka, odpowiednik web/src/domain/profiles.ts"""
 
 from dataclasses import dataclass
 

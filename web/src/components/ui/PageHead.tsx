@@ -13,10 +13,7 @@ interface PageHeadProps {
   badge?: ReactNode;
 }
 
-/**
- * Nagłówek ekranu. Po przejściu na nowy ekran fokus trafia na tytuł,
- * dzięki czemu czytnik ekranu od razu ogłasza, gdzie jesteśmy (tak samo jak w formularzu).
- */
+/** Nagłówek ekranu. Po zmianie ekranu fokus trafia na tytuł, żeby czytnik ekranu ogłosił, gdzie jesteśmy. */
 export function PageHead({ eyebrow, title, lead, back, badge }: PageHeadProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {

@@ -1,10 +1,6 @@
-"""
-Małe funkcje, które powtarzają zachowanie JavaScriptu, żeby Python i przeglądarka pokazywały TE SAME
-liczby i zdania.
-
-Po co to jest: Python zaokrągla połówki do parzystej (round(2.5) == 2), a JavaScript w górę
-(Math.round(2.5) == 3). Podobnie f"{0.25:.1f}" daje „0.2”, a (0.25).toFixed(1) daje „0.3”. Bez tych funkcji
-ekran „Ocena ryzyka” mógłby po przełączeniu z atrap na backend pokazać o 1 inną liczbę albo inne zdanie.
+"""Funkcje powtarzające zachowanie JavaScriptu, żeby Python i przeglądarka pokazywały te same liczby i zdania.
+Python zaokrągla połówki do parzystej (round(2.5) == 2), a JavaScript w górę (Math.round(2.5) == 3),
+również f"{0.25:.1f}" daje „0.2”, a (0.25).toFixed(1) daje „0.3”.
 Odpowiedniki w TypeScripcie: web/src/domain/profiles.ts (pct) i web/src/domain/portfolio/assessment.ts (formatPln).
 """
 

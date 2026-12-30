@@ -13,8 +13,8 @@ import { pct } from '@/domain/profiles';
 import { plain, zl } from '@/domain/portfolio/format';
 
 /**
- * Przykładowy portfel z karty na stronie startowej. Liczymy go lokalnym silnikiem na danych
- * przykładowych — strona startowa jest publiczna i nie potrzebuje backendu ani logowania.
+ * Przykładowy portfel z karty na stronie startowej, liczony lokalnym silnikiem na danych przykładowych
+ * (strona jest publiczna i nie potrzebuje backendu ani logowania)
  */
 const EXAMPLE = (() => {
   const proposal = evaluateProposals(3, SKETCH_PLAN).find((p) => p.kind === 'rownowaga')!;
@@ -83,7 +83,7 @@ export function LandingPage() {
 
   return (
     <div className="lp">
-      {/* ---------- góra strony ---------- */}
+      {/* góra strony */}
       <section className="lp-hero">
         <div className="lp-wrap">
           <nav className="lp-nav" aria-label="Główna nawigacja">
@@ -175,7 +175,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- jak to działa ---------- */}
+      {/* jak to działa */}
       <section id="jak" className="lp-section lp-section--white">
         <div className="lp-wrap lp-stack">
           <div className="lp-heading">
@@ -200,7 +200,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- pytania ---------- */}
+      {/* pytania */}
       <section id="watpliwosci" className="lp-section">
         <div className="lp-wrap lp-stack">
           <div className="lp-heading">
@@ -223,7 +223,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- zaproszenie ---------- */}
+      {/* zaproszenie */}
       <section id="start" className="lp-section lp-section--tight">
         <div className="lp-wrap">
           <div className="lp-band">
@@ -246,7 +246,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- stopka ---------- */}
+      {/* stopka */}
       <footer className="lp-footer">
         <div className="lp-wrap lp-footer__inner">
           <div className="lp-footer__row">

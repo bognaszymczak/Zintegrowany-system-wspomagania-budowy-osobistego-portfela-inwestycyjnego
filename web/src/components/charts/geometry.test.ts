@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DONUT_CIRCUMFERENCE, donutSegments, spreadLabels, yearStep, yearsLabel } from './geometry';
+import { DONUT_CIRCUMFERENCE, afterYears, donutSegments, spreadLabels, yearStep, yearsLabel } from './geometry';
 
 describe('pierścień składu portfela', () => {
   it('łuki mają długość proporcjonalną do udziałów i kolejno się po sobie zaczynają', () => {
@@ -34,6 +34,14 @@ describe('liczebniki po polsku', () => {
     expect(yearsLabel(10)).toBe('10 lat');
     expect(yearsLabel(12)).toBe('12 lat');
     expect(yearsLabel(22)).toBe('22 lata');
+  });
+
+  it('„po” wymaga miejscownika: po roku, po 2 latach, po 12 latach', () => {
+    expect(afterYears(1)).toBe('po 1 roku');
+    expect(afterYears(2)).toBe('po 2 latach');
+    expect(afterYears(7)).toBe('po 7 latach');
+    expect(afterYears(12)).toBe('po 12 latach');
+    expect(afterYears(22)).toBe('po 22 latach');
   });
 });
 

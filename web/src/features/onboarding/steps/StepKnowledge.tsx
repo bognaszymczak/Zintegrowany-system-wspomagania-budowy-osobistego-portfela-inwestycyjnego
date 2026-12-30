@@ -2,7 +2,7 @@ import { QUIZ } from '@/domain/questionnaire';
 import { ChoiceGroup } from '../fields/ChoiceGroup';
 import { ExperienceField } from '../fields/ExperienceField';
 
-/** Krok 4 — doświadczenie i mini-quiz (wpływa tylko na język wyjaśnień, nie na dostęp). */
+/** Krok 4: doświadczenie i mini-quiz (wpływa tylko na język wyjaśnień, nie na dostęp) */
 export function StepKnowledge() {
   return (
     <>

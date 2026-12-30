@@ -1,10 +1,4 @@
-/**
- * Walidacja formularza wstępnego (Zod).
- *
- * Ten plik jest źródłem prawdy o tym, jakie odpowiedzi są poprawne.
- * Typ FormValues wynika ze schematu — nie piszemy go ręcznie, więc kod i walidacja
- * nie mogą się rozjechać. Komunikaty błędów są po polsku i mówią, CO zrobić.
- */
+/** Walidacja formularza wstępnego (Zod). Typ FormValues wynika ze schematu, więc kod i walidacja nie mogą się rozjechać. */
 import { z } from 'zod';
 import { isValidTarget, TARGET_ERROR } from '@/domain/money';
 import {
@@ -29,7 +23,7 @@ function valuesOf<T extends Options>(options: T): [T[number]['value'], ...T[numb
   return options.map((o) => o.value) as [T[number]['value'], ...T[number]['value'][]];
 }
 
-/** Pytanie jednokrotnego wyboru: dopuszcza tylko wartości ze słownika, inaczej pokazuje `message`. */
+/** Pytanie jednokrotnego wyboru: dopuszcza tylko wartości ze słownika, inaczej pokazuje `message` */
 function choice<T extends Options>(options: T, message: string) {
   return z.enum(valuesOf(options), { errorMap: () => ({ message }) });
 }
@@ -58,28 +52,28 @@ const experience = z
 const quizAnswer = z.enum(QUIZ_ANSWER_VALUES).nullable().optional();
 
 export const formSchema = z.object({
-  // Krok 1 — cel i czas
+  // krok 1: cel i czas
   goal: choice(GOAL_OPTIONS, 'Wybierz, na co chcesz odkładać.'),
   horizon: choice(HORIZON_OPTIONS, 'Wybierz, za ile lat będziesz potrzebować tych pieniędzy.'),
   amount: z.string().refine(isValidTarget, { message: TARGET_ERROR }),
   start: choice(START_OPTIONS, 'Wybierz, ile możesz wpłacić na start.'),
   monthly: choice(MONTHLY_OPTIONS, 'Wybierz, ile możesz odkładać co miesiąc.'),
 
-  // Krok 2 — sytuacja
+  // krok 2: sytuacja
   cushion: choice(CUSHION_OPTIONS, 'Wybierz odpowiedź o poduszce finansowej.'),
   income: choice(INCOME_OPTIONS, 'Wybierz, jak stabilny jest Twój dochód.'),
   loans: choice(LOANS_OPTIONS, 'Wybierz, jaką część dochodu zajmują raty.'),
 
-  // Krok 3 — podejście do ryzyka
+  // krok 3: podejście do ryzyka
   drop,
   reaction: choice(REACTION_OPTIONS, 'Wybierz, co byś zrobił(a) przy spadku.'),
   ab: choice(RISK_PREFERENCE_OPTIONS, 'Wybierz jedną z dwóch opcji.'),
 
-  // Krok 4 — wiedza i doświadczenie
+  // krok 4: wiedza i doświadczenie
   exp: experience,
   quiz: z.object({ q1: quizAnswer, q2: quizAnswer, q3: quizAnswer }),
 
-  // Krok 5 — preferencje (wykluczenia i ESG są opcjonalne, więc zawsze poprawne)
+  // krok 5: preferencje (wykluczenia i ESG są opcjonalne, więc zawsze poprawne)
   exclusions: z.object({
     bron: z.boolean(),
     tyton: z.boolean(),
@@ -94,9 +88,8 @@ export const formSchema = z.object({
 export type FormValues = z.infer<typeof formSchema>;
 
 /**
- * Stan początkowy. Pytania z wyborem celowo NIE mają odpowiedzi domyślnych:
- * wstępnie zaznaczona odpowiedź podpowiada wynik i zniekształca profil.
- * Wyjątek: suwak spadku musi gdzieś stać — startuje na −20%.
+ * Stan początkowy. Pytania z wyborem nie mają odpowiedzi domyślnych (zaznaczona odpowiedź podpowiada wynik i zniekształca profil).
+ * Wyjątek: suwak spadku musi gdzieś stać, startuje na -20%.
  */
 export const EMPTY_VALUES: Partial<FormValues> = {
   amount: '',
@@ -107,7 +100,7 @@ export const EMPTY_VALUES: Partial<FormValues> = {
   esg: false,
 };
 
-/** Kompletne, poprawne odpowiedzi do prezentacji („Uzupełnij przykładowe odpowiedzi”). */
+/** Kompletne, poprawne odpowiedzi do prezentacji (przycisk „Uzupełnij przykładowe odpowiedzi”) */
 export const DEMO_VALUES: FormValues = {
   goal: 'mieszkanie',
   horizon: '5do10',

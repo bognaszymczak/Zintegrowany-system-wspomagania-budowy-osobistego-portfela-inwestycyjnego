@@ -48,7 +48,7 @@ def register(body: RegisterRequest, response: Response, db: Db, settings: Settin
     email = _normalize(body.email)
     if not EMAIL_RE.match(email):
         raise ApiError(422, "validation_error", "Wpisz adres e-mail w formacie imie@przyklad.pl.", ["email"])
-    ensure_required_consents(body)  # 18+, Regulamin, „to nie jest doradztwo” — patrz services/consents.py
+    ensure_required_consents(body)  # 18+, Regulamin, „to nie jest doradztwo” (services/consents.py)
     if repository.find_user_by_email(db, email) is not None:
         raise ApiError(409, "email_taken", "Konto z tym adresem e-mail już istnieje. Spróbuj się zalogować.")
 
@@ -68,7 +68,7 @@ def register(body: RegisterRequest, response: Response, db: Db, settings: Settin
 @router.post("/login", response_model=AuthResponse)
 def login(body: LoginRequest, response: Response, db: Db, settings: SettingsDep) -> AuthResponse:
     user = repository.find_user_by_email(db, _normalize(body.email))
-    # sprawdzamy hasło także, gdy konta nie ma — odpowiedź trwa tyle samo i nie zdradza, które adresy mają konto
+    # hasło sprawdzamy też, gdy konta nie ma, żeby czas odpowiedzi nie zdradzał, które adresy mają konto
     password_ok = verify_password(body.password, user.password_hash if user else DUMMY_HASH)
     if user is None or not password_ok:
         raise ApiError(401, "invalid_credentials", "Nieprawidłowy adres e-mail lub hasło.")

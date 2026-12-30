@@ -14,7 +14,7 @@ const valid = {
   marketingOptIn: false,
 };
 
-/** Zwraca błąd rzucony przez handler albo null, gdy rejestracja się udała. */
+/** Zwraca błąd z handlera albo null, gdy rejestracja się udała */
 const failure = (body: unknown): ApiError | null => {
   try {
     register({ body });

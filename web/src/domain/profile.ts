@@ -1,11 +1,7 @@
 /**
- * Punktacja profilu inwestora — czysta funkcja bez zależności od Reacta i sieci.
- *
- * Ta sama logika jest odtworzona w Pythonie: api/app/services/profile.py.
- * W trybie mocków liczy ją przeglądarka (src/mocks), w trybie produkcyjnym — backend.
- * Testy obu wersji sprawdzają te same przypadki (profile.test.ts / test_profile.py).
- *
- * Zasada przewodnia: gdy odpowiedzi się rozchodzą, wybieramy ostrożniejszy wynik.
+ * Punktacja profilu inwestora: czysta funkcja bez zależności od Reacta i sieci.
+ * Ta sama logika jest w api/app/services/profile.py (testy: profile.test.ts i test_profile.py).
+ * Gdy odpowiedzi się rozchodzą, wybieramy ostrożniejszy wynik.
  */
 import {
   QUIZ,
@@ -28,7 +24,7 @@ import {
 } from './questionnaire';
 import { clampLevel, type RiskLevel } from './profiles';
 
-/** Odpowiedzi z formularza w postaci, w jakiej trafiają do API (kontrakt). */
+/** Odpowiedzi z formularza w postaci, w jakiej trafiają do API */
 export interface ProfileRequest {
   goal: GoalValue;
   horizon: HorizonValue;
@@ -64,18 +60,18 @@ export interface ProfileScores {
 
 export interface ProfileScoring {
   scores: ProfileScores;
-  /** końcowy poziom profilu 1–5 (najniższy z wyników i ograniczeń) */
+  /** końcowy poziom profilu 1-5 (najniższy z wyników i ograniczeń) */
   level: RiskLevel;
   /** deklarowana tolerancja została obniżona, bo przy spadku użytkownik sprzedałby wszystko */
   behaviorCapApplied: boolean;
   /** cel „poduszka bezpieczeństwa” ogranicza profil do najniższego poziomu */
   goalCapApplied: boolean;
   knowledge: KnowledgeLevel;
-  /** liczba poprawnych odpowiedzi w mini-quizie (0–3) */
+  /** liczba poprawnych odpowiedzi w mini-quizie (0-3) */
   quizCorrect: number;
 }
 
-// ---------- tabele punktowe ----------
+// tabele punktowe
 
 const CUSHION_POINTS: Record<CushionValue, number> = { tak: 4, czesciowo: 2, nie: 0 };
 const INCOME_POINTS: Record<IncomeValue, number> = { staly: 3, zmienny: 2, niepewny: 0 };
@@ -89,12 +85,12 @@ const W_DROP = 0.5;
 const W_REACTION = 0.3;
 const W_PREFERENCE = 0.2;
 
-/** Kto sprzedałby wszystko przy spadku, nie ma realnej tolerancji powyżej 2 — niezależnie od deklaracji. */
+/** Kto sprzedałby wszystko przy spadku, nie ma tolerancji powyżej 2, niezależnie od deklaracji */
 export const BEHAVIOR_CAP: Score = 2;
 
 const HORIZON_SCORE: Record<HorizonValue, Score> = { do3: 2, '3do5': 3, '5do10': 4, ponad10: 5 };
 
-/** Udział 0–1 -> wynik 1–5. Zaokrąglamy w dół (ostrożniej); 1e-9 chroni przed błędem zmiennoprzecinkowym. */
+/** Udział 0-1 → wynik 1-5, zaokrąglany w dół (ostrożniej); 1e-9 chroni przed błędem zmiennoprzecinkowym */
 export function toScore(share: number): Score {
   const clamped = Math.min(1, Math.max(0, share));
   return (1 + Math.floor(clamped * 4 + 1e-9)) as Score;
@@ -139,7 +135,7 @@ export function computeProfile(req: ProfileRequest): ProfileScoring {
   };
 }
 
-/** Poziom po ręcznej korekcie na ekranie profilu: −1 (ostrożniej), 0, +1 (odważniej). */
+/** Poziom po ręcznej korekcie na ekranie profilu: -1 (ostrożniej), 0, +1 (odważniej) */
 export function applyLevelShift(level: RiskLevel, shift: -1 | 0 | 1): RiskLevel {
   return clampLevel(level + shift);
 }

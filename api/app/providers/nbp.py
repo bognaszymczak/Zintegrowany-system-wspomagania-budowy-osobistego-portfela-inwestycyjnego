@@ -1,9 +1,7 @@
-"""
-NBP — Narodowy Bank Polski (https://api.nbp.pl). Darmowe, bez klucza.
-Używamy kursu USD/PLN (do przeliczenia zwrotów ETF-ów z dolarów na złote) i ceny złota.
-
-Format odpowiedzi zgodny z dokumentacją NBP (api.nbp.pl). Pobieranie nie było testowane na żywym API
-w środowisku, w którym powstał ten szkielet — funkcje parse_* są sprawdzone na przykładowych odpowiedziach.
+"""NBP (https://api.nbp.pl), darmowe API bez klucza.
+Kurs USD/PLN służy do przeliczenia zwrotów ETF-ów z dolarów na złote, jest też cena złota.
+Funkcje parse_* są sprawdzone na przykładowych odpowiedziach.
+TODO: pobieranie nie było jeszcze testowane na prawdziwym API.
 """
 
 from datetime import date, timedelta
@@ -30,7 +28,7 @@ def parse_gold_prices(payload: list[dict]) -> list[Observation]:
 
 
 def year_chunks(start: str, end: str, max_days: int = 360) -> list[tuple[str, str]]:
-    """NBP ogranicza jedno zapytanie do 367 dni, więc dłuższy zakres dzielimy na kawałki."""
+    """NBP ogranicza jedno zapytanie do 367 dni, więc dłuższy zakres jest dzielony na kawałki"""
     chunks: list[tuple[str, str]] = []
     cursor, last = date.fromisoformat(start), date.fromisoformat(end)
     while cursor <= last:

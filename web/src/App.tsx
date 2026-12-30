@@ -8,11 +8,13 @@ import { InfoPage } from '@/pages/InfoPage';
 import { LandingPage } from '@/pages/LandingPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { OnboardingPage } from '@/pages/OnboardingPage';
+import { PlanDetailPage } from '@/pages/PlanDetailPage';
+import { PlansPage } from '@/pages/PlansPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { ProposalsPage } from '@/pages/ProposalsPage';
 import { Protected } from '@/routes/Protected';
 
-/** Po przejściu na inny ekran wracamy na górę strony (przeglądarka robi to sama tylko przy zwykłych linkach). */
+/** Po zmianie ekranu przewija stronę na górę */
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -22,9 +24,10 @@ function ScrollToTop() {
 }
 
 /**
- * Mapa ekranów. Kolejność ścieżki użytkownika:
- *   /  →  /konto  →  /formularz  →  /profil  →  /portfele  →  /portfele/:id  →  /dopasowanie  →  /ocena
- * `need` mówi, co użytkownik musi mieć za sobą, by wejść na dany ekran (patrz routes/Protected.tsx).
+ * Mapa ekranów. Ścieżka użytkownika:
+ * / → /konto → /formularz → /profil → /portfele → /portfele/:id → /dopasowanie → /ocena
+ * Zapisane plany (/plany i /plany/:planId) są poza ścieżką, dostępne z nagłówka po zalogowaniu.
+ * `need` określa, co trzeba mieć za sobą, żeby wejść na ekran (routes/Protected.tsx).
  */
 export function App() {
   return (
@@ -78,6 +81,22 @@ export function App() {
           element={
             <Protected need="choice">
               <AssessmentPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/plany"
+          element={
+            <Protected need="account">
+              <PlansPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/plany/:planId"
+          element={
+            <Protected need="account">
+              <PlanDetailPage />
             </Protected>
           }
         />

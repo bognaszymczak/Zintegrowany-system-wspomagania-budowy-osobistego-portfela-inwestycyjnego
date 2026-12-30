@@ -9,7 +9,7 @@ import { buildProposalsResponse, buildRiskAssessment, proposalRoutes } from './p
 
 const now = new Date('2026-11-03T12:00:00Z');
 const profile = buildProfileResponse(toProfileRequest(DEMO_VALUES), now);
-rememberProfile(profile);
+rememberProfile(profile, 'mieszkanie');
 
 const status = (fn: () => unknown): number | null => {
   try {

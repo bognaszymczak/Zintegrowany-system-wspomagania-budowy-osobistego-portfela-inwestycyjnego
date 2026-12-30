@@ -1,14 +1,10 @@
-"""
-KONTRAKT front ↔ backend sprawdzany automatycznie.
-
+"""Zgodność kontraktu front ↔ backend sprawdzana automatycznie.
 Test czyta pliki TypeScript z web/src i porównuje je z kodem Pythona:
-  1. nazwy pól każdej odpowiedzi/żądania API (types.ts i pliki domeny) z modelami w app/schemas.py,
-  2. dozwolone wartości odpowiedzi formularza (questionnaire.ts) z typami Literal w schemas.py,
-  3. stałe liczbowe: założenia rynkowe, profile, plan z przedziałów, szablony propozycji, instrumenty.
-
-Po co: gdy ktoś zmieni nazwę pola albo wartość tylko po jednej stronie, aplikacja przestałaby działać po
-przełączeniu z atrap na backend — a ten test wskaże to od razu, z nazwą pola. Jeśli katalogu web/ nie ma
-obok api/ (np. wdrożenie samego backendu), testy są pomijane.
+1. nazwy pól żądań i odpowiedzi API (types.ts i pliki domeny) z modelami w app/schemas.py
+2. dozwolone wartości odpowiedzi formularza (questionnaire.ts) z typami Literal w schemas.py
+3. stałe liczbowe: założenia rynkowe, profile, plan z przedziałów, szablony propozycji, instrumenty
+Gdy ktoś zmieni nazwę pola albo wartość tylko po jednej stronie, test wskaże to od razu z nazwą pola.
+Jeśli katalogu web/ nie ma obok api/ (np. wdrożenie samego backendu), testy są pomijane.
 """
 
 import re
@@ -38,9 +34,7 @@ def strip_comments(text: str) -> str:
     return re.sub(r"(?<!:)//[^\n]*", "", text)
 
 
-# ---------------------------------------------------------------------------------------------
-# Mały parser interfejsów TypeScript (wystarczy do prostych `interface X { pole: typ; }`)
-# ---------------------------------------------------------------------------------------------
+# mały parser interfejsów TypeScript (wystarcza do prostych `interface X { pole: typ; }`)
 
 OPENERS, CLOSERS = "{[(<", "}])>"
 
@@ -146,7 +140,7 @@ CONTRACT = [
     "ProposalView", "ProposalsResponse",
     "FanPoint", "LimitItem", "LimitCheck", "WaterfallStep", "RiskContribution", "CrisisRow", "Takeaway",
     "ModelInfo", "Assessment", "RiskAssessmentRequest", "RiskAssessmentResponse",
-    "SaveChoiceRequest", "SavedChoice",
+    "SaveChoiceRequest", "SavedChoice", "SavedPlan", "SavedPlansResponse",
 ]  # fmt: skip
 NESTED = {("BacktestResponse", "stats"): "BacktestStats", ("Assessment", "summary"): "AssessmentSummary"}
 
@@ -180,9 +174,7 @@ def test_wszystkie_modele_odpowiedzi_sa_objete_testem():
     assert models - covered == set()
 
 
-# ---------------------------------------------------------------------------------------------
-# Dozwolone wartości odpowiedzi formularza
-# ---------------------------------------------------------------------------------------------
+# dozwolone wartości odpowiedzi formularza
 
 
 def ts_array_block(text: str, const_name: str) -> str:
@@ -237,9 +229,7 @@ def test_poprawne_odpowiedzi_quizu():
     assert ts_correct == py_profile.QUIZ_CORRECT
 
 
-# ---------------------------------------------------------------------------------------------
-# Stałe liczbowe
-# ---------------------------------------------------------------------------------------------
+# stałe liczbowe
 
 
 def numbers(text: str) -> list[float]:

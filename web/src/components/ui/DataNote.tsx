@@ -9,10 +9,7 @@ interface DataNoteProps {
   children?: string;
 }
 
-/**
- * Drobny druk pod wynikami: „Przykład do analizy, nie zalecenie. Ważne do … (dane z …).”
- * Każdy ekran z liczbami pokazuje, z jakiego dnia są dane — to element uczciwego komunikowania ryzyka.
- */
+/** Drobny druk pod wynikami: data danych i termin ważności */
 export function DataNote({ asOf, validUntil, children }: DataNoteProps) {
   return (
     <p className="datanote">

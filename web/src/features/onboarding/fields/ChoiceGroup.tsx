@@ -28,10 +28,10 @@ interface ChoiceGroupProps {
   title: ReactNode;
   options: readonly Choice[];
   /**
-   * chips – przyciski w rzędzie (domyślnie)
-   * wide  – szerokie przyciski w siatce (np. wybór A/B)
-   * cards – karty z ikoną (cel oszczędzania)
-   * list  – zwykłe przyciski radiowe w kolumnie (mini-quiz)
+   * chips: przyciski w rzędzie (domyślnie)
+   * wide: szerokie przyciski w siatce (np. wybór A/B)
+   * cards: karty z ikoną (cel oszczędzania)
+   * list: zwykłe przyciski radiowe w kolumnie (mini-quiz)
    */
   variant?: 'chips' | 'wide' | 'cards' | 'list';
   /** ikona dla wariantu "cards" */
@@ -43,9 +43,8 @@ interface ChoiceGroupProps {
 }
 
 /**
- * Pytanie jednokrotnego wyboru oparte o natywne <input type="radio">.
- * Dzięki temu strzałki, Tab i czytniki ekranu działają bez dodatkowego kodu,
- * a react-hook-form czyta wartość wprost z DOM (register).
+ * Pytanie jednokrotnego wyboru oparte o natywne <input type="radio">: strzałki, Tab i czytniki ekranu działają bez dodatkowego kodu,
+ * a react-hook-form czyta wartość z DOM (register).
  */
 export function ChoiceGroup({
   name,
@@ -80,7 +79,7 @@ export function ChoiceGroup({
               {...field}
               onChange={(event) => {
                 void field.onChange(event);
-                // Błąd znika w chwili wyboru odpowiedzi (a nie dopiero po opuszczeniu pola).
+                // błąd znika w chwili wyboru odpowiedzi, a nie dopiero po opuszczeniu pola
                 if (error) void trigger(name);
               }}
             />

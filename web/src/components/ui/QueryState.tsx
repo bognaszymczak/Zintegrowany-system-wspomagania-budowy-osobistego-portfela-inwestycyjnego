@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { humanizeError } from '@/api/client';
 import { Notice } from '@/components/Notice';
 
-/** Minimalny kształt wyniku zapytania, jaki potrzebujemy (zgodny z useQuery z TanStack Query). */
+/** Minimalny kształt wyniku zapytania (zgodny z useQuery) */
 interface QueryLike<T> {
   data: T | undefined;
   isPending: boolean;
@@ -17,10 +17,7 @@ interface QueryStateProps<T> {
   children: (data: T) => ReactNode;
 }
 
-/**
- * Jedno miejsce na trzy stany każdego zapytania: ładowanie, błąd (z przyciskiem „spróbuj ponownie”)
- * i dane. Dzięki temu ekrany piszą tylko to, co pokazać, gdy dane już są.
- */
+/** Trzy stany zapytania w jednym miejscu: ładowanie, błąd (z przyciskiem „spróbuj ponownie”) i dane */
 export function QueryState<T>({ query, loading, children }: QueryStateProps<T>) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
 
@@ -38,7 +35,7 @@ export function QueryState<T>({ query, loading, children }: QueryStateProps<T>) 
   return <Loading label={loading} />;
 }
 
-/** Spinner z opisem; `role="status"` sprawia, że czytnik ekranu ogłasza, na co czekamy. */
+/** Spinner z opisem (role="status", czytnik ekranu ogłasza, na co czekamy) */
 export function Loading({ label }: { label: string }) {
   return (
     <div className="loading" role="status">

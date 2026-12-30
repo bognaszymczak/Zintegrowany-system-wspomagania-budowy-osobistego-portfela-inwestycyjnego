@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Formularz wstępny (kreator 5 kroków)
-   ========================================================================== */
+/* Formularz wstępny (kreator 5 kroków) */
 
 .wizard {
   max-width: 1120px;
@@ -12,7 +10,7 @@
   align-items: flex-start;
 }
 
-/* ---------- lewy panel ---------- */
+/* lewy panel */
 .wizard__rail {
   flex: 1 1 260px;
   max-width: 300px;
@@ -129,7 +127,7 @@
   gap: 2px;
 }
 
-/* ---------- karta z pytaniami ---------- */
+/* karta z pytaniami */
 .wizard__card {
   flex: 3 1 580px;
   min-width: 0;
@@ -186,7 +184,7 @@
   flex-wrap: wrap;
 }
 
-/* ---------- pytanie ---------- */
+/* pytanie */
 .question {
   display: block;
 }
@@ -225,7 +223,7 @@
   flex: 2 1 320px;
 }
 
-/* ---------- odpowiedzi (radio / checkbox wyglądające jak przyciski) ---------- */
+/* odpowiedzi (radio i checkbox wyglądające jak przyciski) */
 .choices {
   display: flex;
   flex-wrap: wrap;
@@ -253,7 +251,7 @@
   display: block;
   cursor: pointer;
 }
-/* Prawdziwy input leży na całej powierzchni przycisku (niewidoczny) — klik i dotyk trafiają w niego. */
+/* prawdziwy input leży na całej powierzchni przycisku (niewidoczny), więc klik i dotyk trafiają w niego */
 .choice input {
   position: absolute;
   inset: 0;
@@ -399,7 +397,7 @@
   font-size: 15px;
 }
 
-/* ---------- pole kwoty ---------- */
+/* pole kwoty */
 .money-input {
   display: flex;
   align-items: center;
@@ -433,7 +431,7 @@
   border-color: var(--danger);
 }
 
-/* ---------- pola wyboru (checkbox) ---------- */
+/* pola wyboru (checkbox) */
 .checks {
   display: flex;
   flex-wrap: wrap;
@@ -458,7 +456,7 @@
   accent-color: var(--teal);
 }
 
-/* ---------- suwak spadku ---------- */
+/* suwak spadku */
 .slider-card {
   display: flex;
   flex-direction: column;
@@ -515,7 +513,7 @@
   color: var(--muted);
 }
 
-/* ---------- panel (mini-quiz) ---------- */
+/* panel (mini-quiz) */
 .panel {
   display: flex;
   flex-direction: column;
@@ -538,7 +536,7 @@
   margin-bottom: 2px;
 }
 
-/* ---------- małe ekrany ---------- */
+/* małe ekrany */
 @media (max-width: 720px) {
   .wizard {
     padding: 20px 16px 48px;

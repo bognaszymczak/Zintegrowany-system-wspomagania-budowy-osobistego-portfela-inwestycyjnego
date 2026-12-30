@@ -13,7 +13,7 @@ import { NoteFor } from './NoteFor';
 
 const goalIcon = (value: string): IconName => `goal-${value as GoalValue}`;
 
-/** Krok 1 — cel i czas. */
+/** Krok 1: cel i czas */
 export function StepGoal({ notes }: { notes: readonly SoftNote[] }) {
   return (
     <>

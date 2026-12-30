@@ -1,10 +1,7 @@
 /**
- * Słownik pytań formularza wstępnego: wartości (to trafia do API i bazy)
- * oraz etykiety (to widzi użytkownik).
- *
- * To JEDYNE miejsce, w którym definiujemy dostępne odpowiedzi.
- * Z tych tablic wynikają: typy TypeScript, walidacja Zod i przyciski w formularzu.
- * Dodanie odpowiedzi = dopisanie jednego wiersza tutaj (plus punktacja w profile.ts).
+ * Słownik pytań formularza: wartości (trafiają do API i bazy) i etykiety (widzi je użytkownik).
+ * To jedyne miejsce z definicją odpowiedzi, z niego wynikają typy, walidacja Zod i przyciski w formularzu.
+ * Nowa odpowiedź to jeden wiersz tutaj (plus punktacja w profile.ts).
  */
 
 /** Jedna odpowiedź do wyboru. */
@@ -15,7 +12,7 @@ export interface Choice<V extends string | number = string> {
   readonly sub?: string;
 }
 
-// ---------- Krok 1: cel i czas ----------
+// krok 1: cel i czas
 
 export const GOAL_OPTIONS = [
   { value: 'poduszka', label: 'Poduszka bezpieczeństwa', sub: 'Rezerwa na nieprzewidziane wydatki' },
@@ -46,7 +43,7 @@ export const MONTHLY_OPTIONS = [
   { value: 'ponad3000', label: 'Ponad 3 000 zł' },
 ] as const satisfies readonly Choice[];
 
-// ---------- Krok 2: sytuacja ----------
+// krok 2: sytuacja
 
 export const CUSHION_OPTIONS = [
   { value: 'tak', label: 'Tak' },
@@ -67,7 +64,7 @@ export const LOANS_OPTIONS = [
   { value: 'ponad40', label: 'Ponad 40%' },
 ] as const satisfies readonly Choice[];
 
-// ---------- Krok 3: podejście do ryzyka ----------
+// krok 3: podejście do ryzyka
 
 export const DROP_VALUES = [10, 20, 30, 40] as const;
 
@@ -83,7 +80,7 @@ export const RISK_PREFERENCE_OPTIONS = [
   { value: 'ryzyko', label: 'Od −10% do +20% rocznie, średnio więcej' },
 ] as const satisfies readonly Choice[];
 
-// ---------- Krok 4: wiedza i doświadczenie ----------
+// krok 4: wiedza i doświadczenie
 
 export const EXPERIENCE_OPTIONS = [
   { value: 'lok', label: 'Lokaty' },
@@ -132,7 +129,7 @@ export const QUIZ = [
   },
 ] as const;
 
-// ---------- Krok 5: preferencje ----------
+// krok 5: preferencje
 
 export const EXCLUSION_OPTIONS = [
   { value: 'bron', label: 'Broń' },
@@ -151,7 +148,7 @@ export const CURRENCY_OPTIONS = [
   { value: 'usd', label: 'Dolar (USD)' },
 ] as const satisfies readonly Choice[];
 
-// ---------- Typy wynikające ze słownika ----------
+// typy wynikające ze słownika
 
 type ValueOf<T extends readonly { readonly value: string | number }[]> = T[number]['value'];
 

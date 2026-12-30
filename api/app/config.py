@@ -1,9 +1,6 @@
-"""
-Ustawienia aplikacji — z zmiennych środowiskowych i pliku `.env` (wzór: `.env.example`).
-
-Celowo bez zewnętrznych bibliotek: zwykły plik KEY=VALUE + os.environ. Zmienne środowiskowe mają
-pierwszeństwo przed plikiem, więc na serwerze ustawiasz je w panelu hostingu, a lokalnie w `.env`.
-Klucze do zewnętrznych API (FRED, Alpha Vantage) są TYLKO tutaj — przeglądarka ich nigdy nie widzi.
+"""Ustawienia aplikacji ze zmiennych środowiskowych i pliku `.env` (wzór: `.env.example`).
+Bez zewnętrznych bibliotek, zmienne środowiskowe mają pierwszeństwo przed plikiem.
+Klucze do zewnętrznych API (FRED, Alpha Vantage) są tylko tutaj, przeglądarka ich nie widzi.
 """
 
 import os
@@ -40,10 +37,10 @@ class Settings:
     database_url: str = "sqlite:///./horyzont.db"
     # adresy, z których przeglądarka może wołać API (w dev Vite używa proxy, więc to zapas)
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
-    # ciasteczko sesji tylko po HTTPS — włącz w produkcji
+    # ciasteczko sesji tylko po HTTPS (włączyć na produkcji)
     cookie_secure: bool = False
     session_days: int = 14
-    # gdy w bazie nie ma danych rynkowych: True = pokaż dane przykładowe (z opisem), False = błąd 503
+    # gdy w bazie nie ma danych rynkowych: True = dane przykładowe (z opisem), False = błąd 503
     allow_demo_data: bool = True
     # ścieżka do wytrenowanego modelu ryzyka (puste = model zastępczy)
     risk_model_path: str = ""

@@ -10,7 +10,7 @@ function issuesOf(value: unknown): Issue[] {
     : result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
 }
 
-/** Tak wygląda formularz tuż po wejściu: react-hook-form oddaje null dla pustych grup radio. */
+/** Formularz tuż po wejściu: react-hook-form oddaje null dla pustych grup radio */
 const untouched = {
   ...EMPTY_VALUES,
   goal: null,

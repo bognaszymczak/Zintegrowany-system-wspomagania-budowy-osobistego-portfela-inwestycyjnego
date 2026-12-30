@@ -1,17 +1,7 @@
-"""
-Testy całego API przez HTTP, z prawdziwą (tymczasową) bazą SQLite:
+"""Testy całego API przez HTTP z tymczasową bazą SQLite:
 rejestracja → logowanie → formularz → propozycje → ocena ryzyka → zapis wyboru → dane rynkowe.
-
-WAŻNE: te testy wymagają bibliotek z requirements.txt (fastapi, sqlalchemy, httpx). Bez nich pytest pomija
-cały plik. Szkielet powstał w środowisku bez dostępu do PyPI, więc tego pliku NIE uruchamiano — to pierwsza
-rzecz do sprawdzenia po instalacji bibliotek:
-
-    cd api
-    pip install -r requirements.txt
-    pytest tests/test_api.py -v
-
-Jeśli któryś test padnie, to najpewniej wskazuje prawdziwy błąd w warstwie HTTP/bazy (albo literówkę w teście) —
-komunikat pytest pokaże, w którym kroku. Logika obliczeń jest sprawdzona osobno (test_engine.py, test_responses.py).
+Wymagają bibliotek z requirements.txt (fastapi, sqlalchemy, httpx), bez nich plik jest pomijany.
+Logika obliczeń jest sprawdzana osobno (test_engine.py, test_responses.py).
 """
 
 import pytest
@@ -49,14 +39,12 @@ ACCOUNT = {
 }
 
 
-# ---------------------------------------------------------------------------------------------
-# Przygotowanie: aplikacja z czystą bazą w pliku tymczasowym
-# ---------------------------------------------------------------------------------------------
+# przygotowanie: aplikacja z czystą bazą w pliku tymczasowym
 
 
 @pytest.fixture()
 def make_app(tmp_path, monkeypatch):
-    """Fabryka aplikacji: każdy test dostaje własną, pustą bazę i może podać własne ustawienia (zmienne env)."""
+    """Fabryka aplikacji: każdy test dostaje własną, pustą bazę i może podać własne ustawienia (zmienne env)"""
     built: list[bool] = []
 
     def reset() -> None:
@@ -92,7 +80,7 @@ def client(make_app):
 
 
 def another_browser(client: TestClient) -> TestClient:
-    """Ta sama aplikacja i baza, ale osobne ciasteczka — czyli inny użytkownik albo gość."""
+    """Ta sama aplikacja i baza, ale osobne ciasteczka (inny użytkownik albo gość)"""
     return TestClient(client.app)
 
 
@@ -111,9 +99,7 @@ def selection(profile_id: str, **patch) -> dict:
     return {"profileId": profile_id, "level": 3, "proposalId": "L3-rownowaga", "weights": START, **patch}
 
 
-# ---------------------------------------------------------------------------------------------
-# Serwis
-# ---------------------------------------------------------------------------------------------
+# serwis
 
 
 class TestSerwis:
@@ -161,9 +147,7 @@ class TestSerwis:
         assert "RuntimeError" not in response.text  # szczegółów błędu nie pokazujemy użytkownikowi
 
 
-# ---------------------------------------------------------------------------------------------
-# Konto
-# ---------------------------------------------------------------------------------------------
+# konto
 
 
 class TestKonto:
@@ -230,7 +214,7 @@ class TestKonto:
         assert minor.json()["fields"] == ["adultConfirmed"]
         assert "18 lat" in minor.json()["message"]
 
-        # starszy front, który w ogóle nie zna tego pola, też nie założy konta (brak pola = błąd walidacji)
+        # starszy front, który nie zna tego pola, też nie założy konta (brak pola to błąd walidacji)
         body = {key: value for key, value in ACCOUNT.items() if key != "adultConfirmed"}
         legacy = client.post("/api/auth/register", json=body)
         assert legacy.status_code == 422 and legacy.json()["fields"] == ["adultConfirmed"]
@@ -285,9 +269,7 @@ class TestKonto:
         assert client.post("/api/auth/logout").status_code == 204
 
 
-# ---------------------------------------------------------------------------------------------
-# Formularz wstępny
-# ---------------------------------------------------------------------------------------------
+# formularz wstępny
 
 
 class TestFormularz:
@@ -346,9 +328,7 @@ class TestFormularz:
         assert body["plan"]["targetPLN"] is None
 
 
-# ---------------------------------------------------------------------------------------------
-# Propozycje portfeli
-# ---------------------------------------------------------------------------------------------
+# propozycje portfeli
 
 
 class TestPropozycje:
@@ -398,9 +378,7 @@ class TestPropozycje:
         assert response.status_code == 503 and response.json()["code"] == "market_data_missing"
 
 
-# ---------------------------------------------------------------------------------------------
-# Ocena ryzyka
-# ---------------------------------------------------------------------------------------------
+# ocena ryzyka
 
 
 class TestOcenaRyzyka:
@@ -438,9 +416,7 @@ class TestOcenaRyzyka:
         assert intruder.post("/api/risk-assessment", json=selection(pid)).status_code == 404
 
 
-# ---------------------------------------------------------------------------------------------
-# Zapisany wybór
-# ---------------------------------------------------------------------------------------------
+# zapisany wybór
 
 
 class TestWybory:
@@ -484,7 +460,7 @@ class TestWybory:
         assert client.delete("/api/choices/x").status_code == 401
 
     def test_usuniecie_konta_usuwa_jego_dane(self, client, demo_answers):
-        # sprawdza, że klucze obce w bazie działają (CASCADE) — przyda się przy „usuń moje dane”
+        # sprawdza, że klucze obce w bazie działają (CASCADE), potrzebne przy usuwaniu danych użytkownika
         pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
         client.post("/api/choices", json=selection(pid))
         with get_sessionmaker()() as db:
@@ -495,14 +471,127 @@ class TestWybory:
             assert db.scalar(select(UserSession)) is None
 
 
-# ---------------------------------------------------------------------------------------------
-# Dane rynkowe
-# ---------------------------------------------------------------------------------------------
+# moje plany: lista i podgląd zapisanych wyborów
+
+STABILITY = [10, 9, 3, 27, 13, 14, 24]  # „Stabilność” dla poziomu 3
+
+
+def save(client: TestClient, profile_id: str, **patch) -> dict:
+    response = client.post("/api/choices", json=selection(profile_id, **patch))
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+class TestMojePlany:
+    def test_nowe_konto_nie_ma_planow(self, client):
+        register(client)
+        response = client.get("/api/choices")
+        assert response.status_code == 200 and response.json() == {"plans": []}
+
+    def test_lista_od_najnowszego_planu(self, client, demo_answers):
+        pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
+        first = save(client, pid, proposalId="L3-stabilnosc", weights=STABILITY)
+        second = save(client, pid)
+        plans = client.get("/api/choices").json()["plans"]
+        assert [p["id"] for p in plans] == [second["id"], first["id"]]
+        assert [p["proposalName"] for p in plans] == ["Równowaga", "Stabilność"]
+
+    def test_plan_ma_cel_profil_i_liczby(self, client, demo_answers):
+        pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
+        saved = save(client, pid)
+        plan = client.get("/api/choices").json()["plans"][0]
+        assert plan["id"] == saved["id"] and plan["savedAt"] == saved["savedAt"]
+        assert (plan["profileId"], plan["goal"], plan["level"], plan["profileName"]) == (
+            pid,
+            "mieszkanie",
+            3,
+            "Zrównoważony",
+        )
+        assert plan["plan"] == {"startPLN": 12_500, "monthlyPLN": 650, "years": 7, "targetPLN": 100_000}
+        assert (plan["proposalId"], plan["weights"]) == ("L3-rownowaga", START)
+        assert plan["customized"] is True and sum(plan["groupTotals"]) == 100
+        assert plan["asOf"] == today_iso()
+        assert 1 <= plan["sri"] <= 7 and plan["p10PLN"] < plan["medianPLN"] < plan["p90PLN"]
+
+    def test_liczby_zgadzaja_sie_z_kartami_propozycji_i_ocena_ryzyka(self, client, demo_answers):
+        pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
+        save(client, pid, weights=BASE)
+        plan = client.get("/api/choices").json()["plans"][0]
+        card = next(
+            p
+            for p in client.get("/api/proposals", params={"profileId": pid, "level": 3}).json()["proposals"]
+            if p["id"] == "L3-rownowaga"
+        )
+        assert plan["customized"] is False
+        for field in (
+            "weights", "groupTotals", "sri", "sriWord", "medianPLN", "p10PLN", "p90PLN",
+            "worstYear", "goalProbability", "annualCost", "withinLimits",
+        ):  # fmt: skip
+            assert plan[field] == card[field], field
+
+        save(client, pid, weights=START)
+        mine = client.get("/api/choices").json()["plans"][0]
+        assessment = client.post("/api/risk-assessment", json=selection(pid)).json()["assessment"]
+        assert (mine["sri"], mine["medianPLN"]) == (assessment["sri"], assessment["summary"]["median"])
+
+    def test_poziom_po_korekcie_uzytkownika_zostaje_przy_planie(self, client, demo_answers):
+        pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
+        save(client, pid, level=4, proposalId="L4-rownowaga", weights=[27, 23, 8, 11, 6, 15, 10])
+        plan = client.get("/api/choices").json()["plans"][0]
+        assert (plan["level"], plan["profileName"], plan["proposalName"]) == (4, "Dynamiczny", "Równowaga")
+        assert plan["customized"] is False
+
+    def test_pojedynczy_plan(self, client, demo_answers):
+        pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
+        save(client, pid, proposalId="L3-stabilnosc", weights=STABILITY)
+        wanted = save(client, pid)
+        response = client.get(f"/api/choices/{wanted['id']}")
+        assert response.status_code == 200, response.text
+        listed = next(p for p in client.get("/api/choices").json()["plans"] if p["id"] == wanted["id"])
+        assert response.json() == listed
+
+    def test_nieistniejacy_plan_to_404(self, client):
+        register(client)
+        response = client.get("/api/choices/nie-ma-takiego")
+        assert response.status_code == 404 and response.json()["code"] == "not_found"
+
+    def test_cudze_plany_sa_niewidoczne(self, client, demo_answers):
+        pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
+        mine = save(client, pid)
+        other = another_browser(client)
+        register(other, email="ktos@example.pl")
+        assert other.get("/api/choices").json() == {"plans": []}
+        assert other.get(f"/api/choices/{mine['id']}").status_code == 404
+        assert [p["id"] for p in client.get("/api/choices").json()["plans"]] == [mine["id"]]
+
+    def test_usuniety_plan_znika_z_listy(self, client, demo_answers):
+        pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
+        keep, drop = save(client, pid), save(client, pid, proposalId="L3-stabilnosc", weights=STABILITY)
+        assert client.delete(f"/api/choices/{drop['id']}").status_code == 204
+        assert [p["id"] for p in client.get("/api/choices").json()["plans"]] == [keep["id"]]
+        assert client.get(f"/api/choices/{drop['id']}").status_code == 404
+
+    def test_wymaga_logowania(self, client):
+        assert client.get("/api/choices").status_code == 401
+        assert client.get("/api/choices/x").status_code == 401
+
+    def test_bez_danych_rynkowych_lista_pusta_dziala_a_z_planami_daje_503(self, make_app, demo_answers):
+        client = TestClient(make_app(ALLOW_DEMO_DATA="false"))
+        pid = sign_up_and_submit_profile(client, demo_answers)["profileId"]
+        assert client.get("/api/choices").json() == {"plans": []}
+        saved = save(client, pid)
+        for url in ("/api/choices", f"/api/choices/{saved['id']}"):
+            response = client.get(url)
+            assert response.status_code == 503 and response.json()["code"] == "market_data_missing"
+        assert client.delete(f"/api/choices/{saved['id']}").status_code == 204
+
+
+# dane rynkowe
 
 
 class TestDaneRynkowe:
     def test_zalozenia_w_trybie_demo(self, client):
-        response = client.get("/api/market/assumptions")  # publiczne — nie wymaga logowania
+        response = client.get("/api/market/assumptions")  # publiczne, bez logowania
         assert response.status_code == 200
         body = response.json()
         assert body["asOf"] == today_iso()
@@ -542,7 +631,7 @@ class TestDaneRynkowe:
         from_db = client.get(url, params=params).json()
         assert from_db == simulate_backtest(BASE, generate_demo_history()).model_dump(by_alias=True)
 
-        # …a po zmianie jednego wiersza w bazie wynik się zmienia — czyli naprawdę czytamy z bazy
+        # …a po zmianie jednego wiersza w bazie wynik się zmienia, czyli czytamy z bazy
         last_month = from_db["dates"][-1]
         with get_sessionmaker()() as db:
             row = db.get(MonthlyReturn, (INSTRUMENT_IDS[1], last_month))

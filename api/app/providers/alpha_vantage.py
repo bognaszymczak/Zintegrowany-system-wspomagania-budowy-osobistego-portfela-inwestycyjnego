@@ -1,11 +1,7 @@
-"""
-Alpha Vantage (https://www.alphavantage.co) — notowania ETF-ów. Darmowy klucz, limit: ok. 25 zapytań dziennie
-i 5 na minutę (zmienna ALPHA_VANTAGE_API_KEY w .env). Zapytanie TIME_SERIES_MONTHLY_ADJUSTED zwraca miesięczne
-ceny z uwzględnieniem dywidend ("adjusted close") — to właściwa cena do liczenia zwrotów.
-
-Uwaga: przy przekroczeniu limitu API odpowiada kodem 200 i polem "Note"/"Information" zamiast danych —
-parse_monthly_adjusted zamienia to na czytelny wyjątek. Pobieranie nie było testowane na żywym API
-w środowisku, w którym powstał ten szkielet.
+"""Alpha Vantage (https://www.alphavantage.co): notowania ETF-ów. Darmowy klucz (ALPHA_VANTAGE_API_KEY w .env), limit ok. 25 zapytań dziennie i 5 na minutę.
+TIME_SERIES_MONTHLY_ADJUSTED zwraca miesięczne ceny z uwzględnieniem dywidend, na nich liczymy zwroty.
+Przy przekroczeniu limitu API odpowiada kodem 200 i polem "Note"/"Information", parse_monthly_adjusted zamienia to na wyjątek.
+TODO: pobieranie nie było jeszcze testowane na prawdziwym API.
 """
 
 from .base import Observation, ProviderError

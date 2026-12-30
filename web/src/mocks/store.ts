@@ -1,7 +1,6 @@
 /**
- * Maleńki magazyn dla mocków. Dane lądują w przeglądarce (localStorage/sessionStorage),
- * a gdy ich nie ma (testy w Node, tryb prywatny) — w pamięci. To NIE jest baza danych:
- * służy wyłącznie do tego, żeby demo „pamiętało” konto po odświeżeniu strony.
+ * Prosty magazyn dla mocków: localStorage/sessionStorage, a gdy ich brak (testy w Node, tryb prywatny) pamięć procesu.
+ * To nie jest baza danych, służy tylko do tego, żeby demo pamiętało dane po odświeżeniu strony.
  */
 type Kind = 'local' | 'session';
 
@@ -46,6 +45,6 @@ export function removeKey(kind: Kind, key: string): void {
   try {
     backend(kind)?.removeItem(key);
   } catch {
-    /* nic do zrobienia */
+    /* brak dostępu do storage, pomijamy */
   }
 }

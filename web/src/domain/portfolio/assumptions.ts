@@ -1,11 +1,7 @@
 /**
- * Założenia rynkowe, na których liczy silnik: oczekiwane stopy zwrotu, wahania, korelacje,
- * koszty funduszy, scenariusze kryzysowe i „klimat rynku”.
- *
- * W WERSJI DEMO są to wartości przykładowe (SAMPLE_ASSUMPTIONS) — dobrane tak, by wyniki były
- * realistyczne i spójne z makietami. W WERSJI PRODUKCYJNEJ liczy je backend z danych historycznych
- * zapisanych w bazie (zadanie nocne api/app/jobs/ingest.py + api/app/services/assumptions.py)
- * i wystawia jako GET /api/market/assumptions. Silnik nie zmienia się wcale: dostaje inny obiekt.
+ * Założenia rynkowe, na których liczy silnik: oczekiwane zwroty, wahania, korelacje, koszty funduszy, scenariusze kryzysowe i klimat rynku.
+ * W wersji demo to wartości przykładowe (SAMPLE_ASSUMPTIONS), docelowo liczy je backend z danych w bazie
+ * (api/app/jobs/ingest.py, api/app/services/assumptions.py) i wystawia jako GET /api/market/assumptions.
  */
 export interface Scenario {
   id: 'y2008' | 'y2020' | 'y2022';
@@ -39,7 +35,7 @@ export interface MarketAssumptions {
   /** macierz korelacji 7×7 */
   corr: readonly (readonly number[])[];
   scenarios: readonly Scenario[];
-  /** progi odchylenia standardowego dla skali ryzyka 1–7 (6 progów) */
+  /** progi odchylenia standardowego dla skali ryzyka 1-7 (6 progów) */
   riskThresholds: readonly number[];
   regime: Regime;
 }

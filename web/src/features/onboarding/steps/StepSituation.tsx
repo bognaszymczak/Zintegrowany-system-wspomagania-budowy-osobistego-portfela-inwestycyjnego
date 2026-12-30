@@ -3,7 +3,7 @@ import type { SoftNote } from '../consistency';
 import { ChoiceGroup } from '../fields/ChoiceGroup';
 import { NoteFor } from './NoteFor';
 
-/** Krok 2 — sytuacja finansowa (zdolność do poniesienia straty). */
+/** Krok 2: sytuacja finansowa (zdolność do poniesienia straty) */
 export function StepSituation({ notes }: { notes: readonly SoftNote[] }) {
   return (
     <>

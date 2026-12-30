@@ -3,7 +3,7 @@ node_modules/
 dist/
 coverage/
 
-# lokalne konfiguracje i sekrety — NIGDY do repozytorium
+# lokalne konfiguracje i sekrety, nie trafiają do repozytorium
 .env
 .env.*
 !.env.example

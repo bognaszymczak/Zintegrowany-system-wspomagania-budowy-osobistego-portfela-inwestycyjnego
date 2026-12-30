@@ -1,26 +1,20 @@
-/**
- * KONTRAKT między frontendem a backendem — typy żądań i odpowiedzi.
- *
- * Backend (FastAPI) opisuje te same kształty w api/app/schemas.py i publikuje je jako OpenAPI
- * (http://localhost:8000/openapi.json). Gdy kontrakt się zmienia, można wygenerować typy
- * automatycznie:  npx openapi-typescript http://localhost:8000/openapi.json -o src/api/schema.gen.ts
- * i podmienić ręczne definicje poniżej.
- */
+/** Typy żądań i odpowiedzi API, zgodne z api/app/schemas.py */
 import type { Plan } from '@/domain/plan';
 import type { Assessment } from '@/domain/portfolio/assessment';
 import type { MarketAssumptions } from '@/domain/portfolio/assumptions';
 import type { ProposalKind } from '@/domain/portfolio/proposals';
 import type { ProfileScoring } from '@/domain/profile';
 import type { RiskLevel } from '@/domain/profiles';
+import type { GoalValue } from '@/domain/questionnaire';
 
 export type { ProfileRequest } from '@/domain/profile';
 export type { Assessment, MarketAssumptions };
 
-// ---------- konto użytkownika ----------
+// konto
 
 export interface AuthUser {
   id: string;
-  /** imię lub pseudonim; pole jest opcjonalne przy rejestracji */
+  /** imię lub pseudonim (opcjonalne przy rejestracji) */
   name: string | null;
   email: string;
 }
@@ -29,15 +23,15 @@ export interface AuthUser {
 export interface RegisterRequest {
   name: string;
   email: string;
-  /** min. 10 znaków; backend zapisuje wyłącznie hash (scrypt), nigdy hasło */
+  /** min. 10 znaków, backend zapisuje tylko hash (scrypt) */
   password: string;
-  /** oświadczenie „mam ukończone 18 lat” — wymagane (serwis jest tylko dla osób pełnoletnich) */
+  /** oświadczenie o ukończeniu 18 lat (wymagane) */
   adultConfirmed: boolean;
-  /** Regulamin i Polityka prywatności — wymagane */
+  /** akceptacja Regulaminu i Polityki prywatności (wymagana) */
   acceptTerms: boolean;
-  /** świadomość, że to narzędzie edukacyjne, a nie doradztwo — wymagane */
+  /** świadomość, że to narzędzie edukacyjne, a nie doradztwo (wymagana) */
   acceptSimulation: boolean;
-  /** zgoda marketingowa — opcjonalna */
+  /** zgoda marketingowa (opcjonalna) */
   marketingOptIn: boolean;
 }
 
@@ -47,7 +41,7 @@ export interface LoginRequest {
   password: string;
 }
 
-/** Odpowiedź rejestracji, logowania i GET /api/auth/me (sesja w ciasteczku httpOnly). */
+/** Odpowiedź rejestracji, logowania i GET /api/auth/me */
 export interface AuthResponse {
   user: AuthUser;
 }
@@ -63,7 +57,7 @@ export interface ProfileLimits {
   maxPosition: number;
 }
 
-/** POST /api/profile — wynik punktacji formularza. */
+/** POST /api/profile, wynik punktacji formularza */
 export interface ProfileResponse extends ProfileScoring {
   profileId: string;
   /** nazwa profilu, np. „Zrównoważony” */
@@ -76,23 +70,23 @@ export interface ProfileResponse extends ProfileScoring {
 }
 
 
-// ---------- dane rynkowe ----------
+// dane rynkowe
 
-/** GET /api/market/assumptions — parametry, na których liczy silnik (zwroty, wahania, korelacje…). */
+/** GET /api/market/assumptions, parametry silnika (zwroty, wahania, korelacje) */
 export type AssumptionsResponse = MarketAssumptions;
 
 export interface CrisisPeriod {
   id: string;
   label: string;
-  /** pierwszy i ostatni miesiąc okresu (RRRR-MM) */
+  /** pierwszy i ostatni miesiąc okresu (YYYY-MM) */
   from: string;
   to: string;
 }
 
-/** GET /api/market/backtest?weights=18,15,5,20,10,15,17 — symulacja wsteczna portfela. */
+/** GET /api/market/backtest?weights=18,15,5,20,10,15,17, symulacja wsteczna portfela */
 export interface BacktestResponse {
   startPLN: number;
-  /** miesiące w formacie RRRR-MM; pierwszy punkt to stan początkowy */
+  /** miesiące w formacie YYYY-MM; pierwszy punkt to stan początkowy */
   dates: string[];
   portfolio: number[];
   sp500: number[];
@@ -112,9 +106,9 @@ export interface BacktestResponse {
   source: string;
 }
 
-// ---------- propozycje portfeli ----------
+// propozycje portfeli
 
-/** Jedna z trzech propozycji — dokładnie to, co pokazuje karta na ekranie 5. */
+/** Jedna z trzech propozycji (dane karty na ekranie propozycji) */
 export interface ProposalView {
   id: string;
   level: RiskLevel;
@@ -149,12 +143,12 @@ export interface ProposalsResponse {
   proposals: ProposalView[];
 }
 
-// ---------- ocena ryzyka ----------
+// ocena ryzyka
 
 /** POST /api/risk-assessment */
 export interface RiskAssessmentRequest {
   profileId: string;
-  /** poziom profilu po ewentualnej korekcie użytkownika (1–5) */
+  /** poziom profilu po ewentualnej korekcie użytkownika (1-5) */
   level: RiskLevel;
   proposalId: string;
   /** udziały po edycji suwakami */
@@ -172,20 +166,57 @@ export interface RiskAssessmentResponse {
   assessment: Assessment;
 }
 
-// ---------- zapisany wybór ----------
+// zapisany wybór
 
-/** POST /api/choices — „Zapisz ten wybór” na ekranie oceny. */
+/** POST /api/choices, zapis wyboru z ekranu oceny */
 export interface SaveChoiceRequest {
   profileId: string;
-  /** poziom profilu po ewentualnej korekcie użytkownika (1–5) */
+  /** poziom profilu po ewentualnej korekcie użytkownika (1-5) */
   level: RiskLevel;
   proposalId: string;
   /** udziały po edycji suwakami (7 liczb, suma 100) */
   weights: number[];
 }
 
-/** Zapisany wybór. W produkcji to wiersz w tabeli `choices` (patrz api/app/db/models.py). */
+/** Zapisany wybór (wiersz tabeli `choices`) */
 export interface SavedChoice extends SaveChoiceRequest {
   id: string;
   savedAt: string;
+}
+
+/** Zapisany wybór razem z profilem i liczbami policzonymi na aktualnych założeniach (GET /api/choices) */
+export interface SavedPlan {
+  id: string;
+  profileId: string;
+  savedAt: string;
+  goal: GoalValue;
+  /** poziom profilu użyty przy wyborze (po ewentualnej korekcie użytkownika) */
+  level: RiskLevel;
+  profileName: string;
+  plan: Plan;
+  proposalId: string;
+  proposalName: string;
+  /** 7 udziałów w punktach procentowych, suma 100 */
+  weights: number[];
+  /** akcje, obligacje, złoto, gotówka */
+  groupTotals: number[];
+  /** udziały różnią się od gotowej propozycji (użytkownik zmieniał suwaki) */
+  customized: boolean;
+  sri: number;
+  sriWord: string;
+  medianPLN: number;
+  p10PLN: number;
+  p90PLN: number;
+  /** najgorszy zwrot ze scenariuszy kryzysowych (ujemny ułamek) */
+  worstYear: number;
+  goalProbability: number | null;
+  annualCost: number;
+  withinLimits: boolean;
+  /** data założeń rynkowych, na których policzono te liczby */
+  asOf: string;
+}
+
+/** GET /api/choices, od najnowszego planu */
+export interface SavedPlansResponse {
+  plans: SavedPlan[];
 }

@@ -1,18 +1,26 @@
 import { ApiError } from '@/api/client';
-import type { SaveChoiceRequest, SavedChoice } from '@/api/types';
-import { isValidWeights } from '@/domain/portfolio/engine';
+import type { SaveChoiceRequest, SavedChoice, SavedPlan, SavedPlansResponse } from '@/api/types';
+import { checkLimits, groupTotals, isValidWeights, portfolioMetrics } from '@/domain/portfolio/engine';
 import { findProposal } from '@/domain/portfolio/proposals';
+import { profileByLevel } from '@/domain/profiles';
 import type { MockRoute } from '../router';
-import { recallProfile } from '../profileStore';
+import { recallProfile, type StoredProfile } from '../profileStore';
 import { readJson, writeJson } from '../store';
+import { currentUserId } from './auth';
+import { assumptionsAt } from './market';
 
-/**
- * Mock zapisu wyboru („Zapisz ten wybór” na ekranie oceny).
- * Prawdziwy backend zapisuje to w tabeli `choices` (api/app/db/models.py) i zwraca ten sam kształt.
- */
+/** Mock zapisanych wyborów (przycisk „Zapisz ten wybór” na ekranie oceny), odpowiednik tabeli `choices` */
 const KEY = 'horyzont.mock.choices';
 
-const stored = () => readJson<SavedChoice[]>('local', KEY, []);
+/** Wybór razem z właścicielem, żeby konta w jednej przeglądarce nie widziały swoich planów nawzajem */
+interface StoredChoice extends SavedChoice {
+  userId: string | null;
+}
+
+const stored = () => readJson<StoredChoice[]>('local', KEY, []);
+
+/** Wybory zalogowanego użytkownika, bez zapisanego właściciela (starsze wpisy) liczą się jako gościa */
+const ownChoices = () => stored().filter((choice) => (choice.userId ?? null) === currentUserId());
 
 export function saveChoice(body: unknown, now: Date = new Date()): SavedChoice {
   const b = (body ?? {}) as Partial<SaveChoiceRequest>;
@@ -36,13 +44,14 @@ export function saveChoice(body: unknown, now: Date = new Date()): SavedChoice {
     weights: b.weights,
     savedAt: now.toISOString(),
   };
-  writeJson('local', KEY, [...stored(), choice]);
+  writeJson('local', KEY, [...stored(), { ...choice, userId: currentUserId() }]);
   return choice;
 }
 
 export function deleteChoice(id: unknown): void {
   const all = stored();
-  if (typeof id !== 'string' || !all.some((c) => c.id === id)) {
+  const mine = ownChoices();
+  if (typeof id !== 'string' || !mine.some((c) => c.id === id)) {
     throw new ApiError(404, 'not_found', 'Nie znaleziono zapisanego wyboru.');
   }
   writeJson(
@@ -52,7 +61,63 @@ export function deleteChoice(id: unknown): void {
   );
 }
 
+/** Zapisany wybór z liczbami policzonymi tak samo jak karty propozycji, ale dla udziałów użytkownika */
+export function buildSavedPlan(choice: SavedChoice, profile: StoredProfile, now: Date = new Date()): SavedPlan {
+  const a = assumptionsAt(now);
+  const riskProfile = profileByLevel(choice.level);
+  const metrics = portfolioMetrics(choice.weights, profile.plan, a);
+  const proposal = findProposal(choice.proposalId);
+  return {
+    id: choice.id,
+    profileId: choice.profileId,
+    savedAt: choice.savedAt,
+    goal: profile.goal,
+    level: choice.level,
+    profileName: riskProfile.name,
+    plan: profile.plan,
+    proposalId: choice.proposalId,
+    proposalName: proposal?.name ?? choice.proposalId,
+    weights: choice.weights,
+    groupTotals: groupTotals(choice.weights),
+    customized: proposal !== null && choice.weights.some((w, i) => w !== proposal.weights[i]),
+    sri: metrics.sri,
+    sriWord: metrics.sriWord,
+    medianPLN: metrics.median,
+    p10PLN: metrics.p10,
+    p90PLN: metrics.p90,
+    worstYear: metrics.worstYear,
+    goalProbability: metrics.goalProbability,
+    annualCost: metrics.annualCost,
+    withinLimits: checkLimits(metrics, riskProfile).ok,
+    asOf: a.asOf,
+  };
+}
+
+/** Plany zalogowanego użytkownika od najnowszego (wybory bez znanego profilu są pomijane) */
+export function listPlans(now: Date = new Date()): SavedPlansResponse {
+  const newestFirst = ownChoices()
+    .map((choice, index) => ({ choice, index }))
+    .sort((x, y) => y.choice.savedAt.localeCompare(x.choice.savedAt) || y.index - x.index);
+  return {
+    plans: newestFirst.flatMap(({ choice }) => {
+      const profile = recallProfile(choice.profileId);
+      return profile ? [buildSavedPlan(choice, profile, now)] : [];
+    }),
+  };
+}
+
+export function getPlan(id: unknown, now: Date = new Date()): SavedPlan {
+  const choice = typeof id === 'string' ? ownChoices().find((c) => c.id === id) : undefined;
+  const profile = choice ? recallProfile(choice.profileId) : null;
+  if (!choice || !profile) {
+    throw new ApiError(404, 'not_found', 'Nie znaleziono zapisanego wyboru.');
+  }
+  return buildSavedPlan(choice, profile, now);
+}
+
 export const choiceRoutes: MockRoute[] = [
   { method: 'POST', path: '/choices', latencyMs: 400, handler: ({ body }) => saveChoice(body) },
+  { method: 'GET', path: '/choices', latencyMs: 500, handler: () => listPlans() },
+  { method: 'GET', path: '/choices/:id', latencyMs: 400, handler: ({ params }) => getPlan(params?.id) },
   { method: 'DELETE', path: '/choices/:id', latencyMs: 250, handler: ({ params }) => deleteChoice(params?.id) },
 ];

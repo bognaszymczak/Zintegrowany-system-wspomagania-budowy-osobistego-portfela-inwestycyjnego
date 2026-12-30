@@ -56,13 +56,13 @@ interface PasswordFieldProps {
   autoComplete: 'new-password' | 'current-password';
   registration: UseFormRegisterReturn;
   error?: string;
-  /** wartość pola — gdy podana, pod polem pojawia się miernik siły hasła (tylko przy zakładaniu konta) */
+  /** wartość pola; gdy podana, pod polem pojawia się miernik siły hasła (tylko przy zakładaniu konta) */
   strengthOf?: string;
   /** odnośnik obok etykiety, np. „Nie pamiętasz hasła?” */
   aside?: ReactNode;
 }
 
-/** Pole hasła z przyciskiem „Pokaż” i (opcjonalnie) miernikiem siły. Hasło nigdzie nie jest wysyłane poza formularz. */
+/** Pole hasła z przyciskiem „Pokaż” i opcjonalnym miernikiem siły */
 export function PasswordField({
   id,
   label = 'Hasło',

@@ -1,8 +1,6 @@
 /**
  * Plan oszczędzania wyliczony z odpowiedzi.
- * Formularz pyta o przedziały („5–20 tys. zł”), a projekcje potrzebują jednej liczby,
- * więc przyjmujemy wartość reprezentatywną (środek przedziału, zaokrąglony).
- * Użytkownik widzi te założenia na ekranie wyceny — nic nie dzieje się „po cichu”.
+ * Formularz pyta o przedziały, a projekcje potrzebują jednej liczby, więc przyjmujemy wartość reprezentatywną (środek przedziału, zaokrąglony).
  */
 import type { HorizonValue, MonthlyValue, StartValue } from './questionnaire';
 import type { ProfileRequest } from './profile';
@@ -50,5 +48,5 @@ export function planFromRequest(
   };
 }
 
-/** Plan użyty w szkicu ekranów — przydatny w testach silnika, które odtwarzają liczby ze szkicu. */
+/** Plan ze szkicu ekranów, używany w testach silnika */
 export const SKETCH_PLAN: Plan = { startPLN: 20_000, monthlyPLN: 500, years: 10, targetPLN: 100_000 };

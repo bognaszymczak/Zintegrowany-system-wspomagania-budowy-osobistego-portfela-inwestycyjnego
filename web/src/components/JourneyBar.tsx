@@ -1,6 +1,6 @@
 import { Icon } from './Icon';
 
-/** Pięć etapów ścieżki użytkownika — widoczne na górze każdego ekranu po założeniu konta. */
+/** Pięć etapów ścieżki użytkownika, widoczne na górze ekranów po założeniu konta */
 export const JOURNEY_STAGES = ['Profil', 'Propozycje', 'Wybór', 'Dopasowanie', 'Ocena ryzyka'] as const;
 
 export function JourneyBar({ current }: { current: number }) {

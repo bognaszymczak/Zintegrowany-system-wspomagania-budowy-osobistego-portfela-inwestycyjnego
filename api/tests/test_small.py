@@ -25,7 +25,7 @@ class TestApiError:
             {"loc": ("body", "quiz", "q1")},
             {"loc": ("body", "goal")},
             {"loc": ("query", "level")},
-            {"loc": ("body",)},  # błąd całego ciała żądania — nie ma nazwy pola
+            {"loc": ("body",)},  # błąd całego ciała żądania, nie ma nazwy pola
             {"loc": ("body", "goal")},  # powtórzenie
         ]
         assert field_names(errors) == ["goal", "level", "quiz.q1"]

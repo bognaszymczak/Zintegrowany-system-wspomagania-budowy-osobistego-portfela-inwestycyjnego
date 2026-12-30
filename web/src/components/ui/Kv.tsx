@@ -7,10 +7,7 @@ export interface KvItem {
   sub?: ReactNode;
 }
 
-/**
- * Lista „etykieta — wartość” (np. Typowy wynik po 10 latach … 108 400 zł).
- * Używa <dl>, więc czytnik ekranu zapowiada pary jako definicje.
- */
+/** Lista „etykieta: wartość” w <dl>, żeby czytnik ekranu zapowiadał pary jako definicje */
 export function KvList({ items, dense = false }: { items: readonly KvItem[]; dense?: boolean }) {
   return (
     <dl className={`kv${dense ? ' kv--dense' : ''}`}>
@@ -28,7 +25,7 @@ export function KvList({ items, dense = false }: { items: readonly KvItem[]; den
   );
 }
 
-/** Kafelek z jedną liczbą (np. na stronie startowej i w podsumowaniach). */
+/** Kafelek z jedną liczbą */
 export function StatTile({ label, value, sub }: KvItem) {
   return (
     <div className="stat">

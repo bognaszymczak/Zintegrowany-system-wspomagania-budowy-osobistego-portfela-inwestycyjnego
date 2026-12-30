@@ -1,7 +1,4 @@
-"""
-Ocena ryzyka. Te same przypadki i liczby co w web/src/domain/portfolio/assessment.test.ts
-(szczegóły: 3,78% → 5,10%, wodospad o dwóch krokach, teksty podsumowania).
-"""
+"""Ocena ryzyka: te same przypadki i liczby co w web/src/domain/portfolio/assessment.test.ts (3,78% → 5,10%, wodospad o dwóch krokach, teksty podsumowania)"""
 
 import pytest
 

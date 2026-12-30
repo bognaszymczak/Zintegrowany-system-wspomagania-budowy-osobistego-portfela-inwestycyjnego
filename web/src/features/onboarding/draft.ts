@@ -1,13 +1,7 @@
 /**
- * Zapis roboczy formularza w przeglądarce (localStorage).
- *
- *  - zapisujemy wyłącznie odpowiedzi z formularza (bez imienia, e-maila, PESEL-u),
- *  - przy odczycie każde pole jest ponownie sprawdzane schematem Zod — uszkodzony
- *    albo stary zapis nie wywróci aplikacji, tylko zostanie zignorowany,
- *  - po wysłaniu formularza zapis jest kasowany.
- *
- * W wersji produkcyjnej można ten sam interfejs oprzeć o backend
- * (np. PUT /api/profile/draft), żeby zapis działał na wielu urządzeniach.
+ * Zapis roboczy formularza w localStorage.
+ * Zapisywane są tylko odpowiedzi z formularza (bez imienia, e-maila i PESEL-u), przy odczycie każde pole jest ponownie sprawdzane schematem Zod,
+ * a po wysłaniu formularza zapis jest kasowany.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
@@ -32,7 +26,7 @@ function defaultStorage(): StorageLike | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
-    // np. zablokowane ciasteczka/dane witryn — aplikacja ma działać dalej, tylko bez zapisu
+    // np. zablokowane ciasteczka lub dane witryn, aplikacja działa dalej bez zapisu
     return null;
   }
 }
@@ -95,15 +89,15 @@ export function clearDraft(storage: StorageLike | null = defaultStorage()): void
   try {
     storage?.removeItem(DRAFT_KEY);
   } catch {
-    /* nic do zrobienia */
+    /* brak dostępu do storage, pomijamy */
   }
 }
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'unavailable';
 
 /**
- * Zapisuje szkic ~0,4 s po ostatniej zmianie. Zwraca stan do pokazania w rogu karty.
- * Porównujemy zserializowany tekst, a nie obiekty — dzięki temu nie ma pętli zapisów.
+ * Zapisuje szkic ok. 0,4 s po ostatniej zmianie i zwraca stan do pokazania w rogu karty.
+ * Porównuje zserializowany tekst, a nie obiekty, dzięki czemu nie ma pętli zapisów.
  */
 export function useDraftAutosave(
   values: Partial<FormValues>,

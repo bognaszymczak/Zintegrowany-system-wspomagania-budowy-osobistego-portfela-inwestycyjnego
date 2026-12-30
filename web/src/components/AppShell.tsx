@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
+import { USE_MOCKS } from '@/api/client';
 import { useLogout, useMe } from '@/api/hooks';
 import { useSession } from '@/session/SessionProvider';
 import { JourneyBar } from './JourneyBar';
 import { Logo } from './Logo';
 
 interface AppShellProps {
-  /** numer etapu ścieżki (1–5); bez niego pasek ścieżki się nie pokazuje (strona startowa, konto) */
+  /** numer etapu ścieżki (1-5), bez niego pasek ścieżki się nie pokazuje */
   stage?: number;
   children: ReactNode;
 }
 
-/** Wspólna rama ekranów: nagłówek z logo i użytkownikiem, pasek ścieżki, stopka z zastrzeżeniem. */
+/** Wspólna rama ekranów: nagłówek, pasek ścieżki, stopka z zastrzeżeniem */
 export function AppShell({ stage, children }: AppShellProps) {
   const me = useMe();
   const logout = useLogout();
@@ -30,27 +31,34 @@ export function AppShell({ stage, children }: AppShellProps) {
             <Logo />
             <span>Horyzont</span>
           </Link>
-          <div className="user-chip">
-            {user ? (
-              <>
-                <span>Cześć, {firstName}</span>
-                <span className="avatar" aria-hidden="true">
-                  {firstName.slice(0, 1).toUpperCase()}
-                </span>
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => {
-                    session.reset();
-                    logout.mutate();
-                  }}
-                >
-                  Wyloguj
-                </button>
-              </>
-            ) : (
-              <Link to="/konto">Zaloguj się</Link>
-            )}
+          <div className="app-header__right">
+            {user || USE_MOCKS ? (
+              <nav aria-label="Główna nawigacja" className="app-nav">
+                <NavLink to="/plany">Moje plany</NavLink>
+              </nav>
+            ) : null}
+            <div className="user-chip">
+              {user ? (
+                <>
+                  <span className="user-chip__hello">Cześć, {firstName}</span>
+                  <span className="avatar" aria-hidden="true">
+                    {firstName.slice(0, 1).toUpperCase()}
+                  </span>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => {
+                      session.reset();
+                      logout.mutate();
+                    }}
+                  >
+                    Wyloguj
+                  </button>
+                </>
+              ) : (
+                <Link to="/konto">Zaloguj się</Link>
+              )}
+            </div>
           </div>
         </div>
         {stage ? <JourneyBar current={stage} /> : null}

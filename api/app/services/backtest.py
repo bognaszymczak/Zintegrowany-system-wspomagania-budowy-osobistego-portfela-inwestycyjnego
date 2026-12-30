@@ -1,16 +1,9 @@
-"""
-Symulacja wsteczna: „jak zachowywałby się ten portfel w latach 2008–2025?”.
-
-W WERSJI PRODUKCYJNEJ dane wejściowe (`MonthlyHistory`) pochodzą z bazy: miesięczne zwroty siedmiu
-instrumentów (tabela monthly_returns, wypełniana przez app/jobs/ingest.py z Alpha Vantage/NBP), inflacja
-i oprocentowanie lokat (tabela macro_monthly). W WERSJI DEMO ta sama struktura powstaje z generatora
-(services/demo_history.py), więc wykres wygląda tak samo, a źródło jest uczciwie opisane w polu `source`.
-
-Zasady symulacji: portfel startuje w zadanych udziałach i jest przebalansowywany do nich co roku w styczniu
-(domyślnie; można wybrać `rebalance="monthly"`). Dzięki temu w kryzysach przypadających na pełny rok kalendarzowy
-(2008, 2022) strata portfela na wykresie jest dokładnie taka, jak na kartach „Co by było w kryzysach” — te karty
-liczą zwrot z całego okna bez przebalansowania. „S&P 500” to instrument „Akcje USA”; inflacja i lokata to gotowe
-miesięczne stopy.
+"""Symulacja wsteczna: jak zachowywałby się portfel w latach 2008-2025.
+Dane wejściowe (`MonthlyHistory`) pochodzą z bazy (monthly_returns i macro_monthly, wypełniane przez app/jobs/ingest.py),
+w trybie demo ta sama struktura powstaje z generatora (services/demo_history.py), a źródło jest opisane w polu `source`.
+Portfel startuje w zadanych udziałach i co roku w styczniu jest przebalansowywany do nich (domyślnie, można wybrać `rebalance="monthly"`).
+Dzięki temu w kryzysach obejmujących pełny rok kalendarzowy (2008, 2022) strata na wykresie zgadza się z kartami kryzysów,
+które liczą zwrot z całego okna bez przebalansowania. „S&P 500” to instrument „Akcje USA”, inflacja i lokata to gotowe miesięczne stopy.
 """
 
 from dataclasses import dataclass
@@ -32,7 +25,7 @@ CRISIS_PERIODS: tuple[CrisisPeriod, ...] = (
 
 @dataclass(frozen=True)
 class MonthlyHistory:
-    dates: list[str]  # miesiące RRRR-MM; pierwszy wiersz to stan początkowy (zwroty = 0)
+    dates: list[str]  # miesiące YYYY-MM; pierwszy wiersz to stan początkowy (zwroty = 0)
     returns: list[list[float]]  # [miesiąc][instrument 0..6], zwroty proste (0,01 = +1%)
     inflation: list[float]  # miesięczna inflacja (0,002 = 0,2%)
     deposit: list[float]  # miesięczne oprocentowanie lokaty
@@ -49,7 +42,7 @@ class MonthlyHistory:
 
 
 def max_drawdown(series: list[float]) -> float:
-    """Największy spadek od szczytu (ujemny ułamek; 0, gdy wartość nigdy nie spadła)."""
+    """Największy spadek od szczytu (ujemny ułamek, 0 gdy wartość nigdy nie spadła)"""
     peak = series[0]
     worst = 0.0
     for value in series:

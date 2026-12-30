@@ -1,11 +1,10 @@
-"""Wspólne dane do testów."""
+"""Wspólne dane do testów"""
 
 import copy
 
 import pytest
 
-# Odpowiedzi „przykładowe” z formularza (web/src/features/onboarding/schema.ts → DEMO_VALUES),
-# w takiej postaci, w jakiej wysyła je przeglądarka (camelCase).
+# Odpowiedzi przykładowe z formularza (web/src/features/onboarding/schema.ts → DEMO_VALUES) w postaci wysyłanej przez przeglądarkę (camelCase)
 DEMO_ANSWERS = {
     "goal": "mieszkanie",
     "horizon": "5do10",
@@ -29,5 +28,5 @@ DEMO_ANSWERS = {
 
 @pytest.fixture()
 def demo_answers() -> dict:
-    """Świeża kopia odpowiedzi z formularza — test może ją dowolnie zmieniać."""
+    """Świeża kopia odpowiedzi z formularza, test może ją dowolnie zmieniać"""
     return copy.deepcopy(DEMO_ANSWERS)

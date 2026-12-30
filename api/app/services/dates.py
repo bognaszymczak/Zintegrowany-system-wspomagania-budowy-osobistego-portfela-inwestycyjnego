@@ -1,4 +1,4 @@
-"""Daty w formacie ISO (RRRR-MM-DD) — odpowiednik web/src/domain/dates.ts."""
+"""Daty w formacie ISO (YYYY-MM-DD), odpowiednik web/src/domain/dates.ts"""
 
 from datetime import UTC, date, datetime, timedelta
 
@@ -14,7 +14,7 @@ def add_days(iso: str, days: int) -> str:
 
 
 def month_range(start: str, end: str) -> list[str]:
-    """Lista miesięcy RRRR-MM od `start` do `end` włącznie (przez granicę roku)."""
+    """Lista miesięcy YYYY-MM od `start` do `end` włącznie (przez granicę roku)"""
     year, month = (int(part) for part in start.split("-"))
     end_year, end_month = (int(part) for part in end.split("-"))
     months: list[str] = []
@@ -33,6 +33,6 @@ def previous_month(month: str) -> str:
 
 
 def iso_z(moment: datetime) -> str:
-    """Znacznik czasu w formie, jaką daje JavaScript (toISOString): 2026-11-03T19:12:00.000Z."""
+    """Znacznik czasu w formie z JavaScriptu (toISOString): 2026-11-03T19:12:00.000Z"""
     moment = moment.replace(tzinfo=UTC) if moment.tzinfo is None else moment.astimezone(UTC)
     return moment.isoformat(timespec="milliseconds").replace("+00:00", "Z")

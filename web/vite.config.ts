@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
-  // Adres backendu (FastAPI) używany tylko w trybie developerskim.
+  // adres backendu (FastAPI), używany tylko w trybie dev
   const apiTarget = env.VITE_DEV_API_TARGET || 'http://localhost:8000';
 
   return {
@@ -16,8 +16,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
-      // Przeglądarka rozmawia zawsze z "/api" na własnym adresie;
-      // Vite przekazuje te zapytania do backendu (brak problemów z CORS).
+      // przeglądarka pyta zawsze o /api na własnym adresie, a Vite przekazuje to do backendu (bez problemów z CORS)
       proxy: {
         '/api': { target: apiTarget, changeOrigin: true },
       },

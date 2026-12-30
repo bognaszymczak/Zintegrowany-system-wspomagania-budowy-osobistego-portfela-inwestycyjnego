@@ -1,8 +1,5 @@
-"""
-Źródła danych rynkowych: odczyt odpowiedzi zewnętrznych API i rachunki na szeregach czasowych.
-
-Odpowiedzi poniżej mają taki kształt, jaki opisują dokumentacje NBP, FRED i Alpha Vantage. Same zapytania HTTP
-(funkcje fetch_*) nie są tu uruchamiane — wymagają sieci i kluczy; patrz uwaga w app/jobs/ingest.py.
+"""Źródła danych rynkowych: odczyt odpowiedzi zewnętrznych API i rachunki na szeregach czasowych.
+Odpowiedzi mają kształt opisany w dokumentacjach NBP, FRED i Alpha Vantage. Zapytania HTTP (funkcje fetch_*) nie są tu uruchamiane, bo wymagają sieci i kluczy.
 """
 
 from datetime import date
@@ -139,7 +136,7 @@ class TestSzeregiCzasowe:
         daily = [
             Observation("2024-02-01", 5.0),
             Observation("2024-01-31", 3.0),
-            Observation("2024-01-02", 1.0),  # nie po kolei — funkcja sama sortuje
+            Observation("2024-01-02", 1.0),  # nie po kolei, funkcja sama sortuje
             Observation("2024-02-29", 6.0),
         ]
         assert month_end_values(daily) == {"2024-01": 3.0, "2024-02": 6.0}

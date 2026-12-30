@@ -14,7 +14,7 @@ export interface HistorySeries {
 }
 
 interface HistoryChartProps {
-  /** miesiące „RRRR-MM”, wspólne dla wszystkich serii */
+  /** miesiące „YYYY-MM”, wspólne dla wszystkich serii */
   dates: readonly string[];
   series: readonly HistorySeries[];
   /** okresy kryzysów rysowane jako jasne pasy */
@@ -23,7 +23,7 @@ interface HistoryChartProps {
   label: string;
 }
 
-/** Wykres liniowy „co by było, gdyby…”: kilka serii w złotówkach i pasy kryzysów. */
+/** Wykres liniowy: kilka serii w złotówkach i pasy kryzysów */
 export function HistoryChart({ dates, series, crises, label }: HistoryChartProps) {
   const [ref, width] = useContainerWidth<HTMLDivElement>();
   const compact = width < 520;
@@ -40,7 +40,7 @@ export function HistoryChart({ dates, series, crises, label }: HistoryChartProps
   const x = (i: number) => m.left + (i / (n - 1)) * innerW;
   const y = (v: number) => m.top + innerH - ((v - ticks.min) / (ticks.max - ticks.min)) * innerH;
 
-  // podpisy lat na osi X: co 1, 2, 5… lat — tak, by nie zachodziły na siebie
+  // podpisy lat na osi X co 1, 2, 5... lat, żeby nie zachodziły na siebie
   const step = yearStep(innerW / ((n - 1) / 12));
   const yearMarks = dates
     .map((date, i) => ({ i, year: Number(date.slice(0, 4)), month: date.slice(5, 7) }))

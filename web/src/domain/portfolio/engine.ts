@@ -1,19 +1,10 @@
 /**
- * Silnik obliczeń portfela — czyste funkcje, bez Reacta i bez sieci.
- *
- * Co tu jest:
- *  - statystyki portfela (oczekiwany zwrot, wahania) z macierzy korelacji,
- *  - projekcja wartości portfela w czasie przy stałych wpłatach miesięcznych (model log-normalny),
- *  - szansa na osiągnięcie celu, skala ryzyka 1–7, wyniki w scenariuszach kryzysowych,
- *  - sprawdzanie limitów profilu i „inteligentne” przesuwanie suwaków (redistribute).
- *
- * Ta sama logika jest odtworzona w Pythonie (api/app/services/engine.py); oba warianty mają
- * wspólne testy z tymi samymi liczbami (domain/portfolio/engine.test.ts i api/tests/test_engine.py).
- * Wyjątek: `redistribute` (pomocnik suwaków) działa tylko w przeglądarce — backend dostaje już gotowe
- * udziały i sprawdza je własną funkcją `is_valid_weights`.
- *
- * Udziały (`weights`) podajemy w PUNKTACH PROCENTOWYCH (np. 18 = 18%), wynik zawsze sumuje się do 100.
- * Zwroty, wahania i koszty to ułamki (0,05 = 5%).
+ * Silnik obliczeń portfela: czyste funkcje bez Reacta i sieci.
+ * Statystyki portfela, projekcja wartości przy stałych wpłatach miesięcznych (model log-normalny), szansa na cel,
+ * skala ryzyka 1-7, scenariusze kryzysowe, limity profilu i przesuwanie suwaków (redistribute).
+ * Ta sama logika jest w api/app/services/engine.py (wspólne liczby w engine.test.ts i test_engine.py),
+ * z wyjątkiem `redistribute`, który działa tylko w przeglądarce.
+ * Udziały (`weights`) są w punktach procentowych (18 = 18%) i sumują się do 100, zwroty, wahania i koszty to ułamki.
  */
 import type { Plan } from '../plan';
 import { pct, type RiskProfile } from '../profiles';
@@ -42,11 +33,9 @@ export function isValidWeights(weights: Weights): boolean {
   );
 }
 
-// ---------------------------------------------------------------------------------------------
-// Rozkłady
-// ---------------------------------------------------------------------------------------------
+// rozkłady
 
-/** Dystrybuanta rozkładu normalnego (przybliżenie Abramowitza–Stegun, błąd < 1e-7). */
+/** Dystrybuanta rozkładu normalnego (przybliżenie Abramowitza-Stegun, błąd < 1e-7). */
 export function normalCdf(x: number): number {
   const t = 1 / (1 + 0.2316419 * Math.abs(x));
   const d = 0.3989423 * Math.exp((-x * x) / 2);
@@ -56,7 +45,7 @@ export function normalCdf(x: number): number {
 
 /**
  * Dystrybuanta rozkładu t-Studenta o 5 stopniach swobody (wzór zamknięty).
- * „Grube ogony” t-Studenta lepiej niż rozkład normalny oddają rzadkie, duże straty na rynkach.
+ * Grube ogony lepiej oddają rzadkie, duże straty.
  */
 export function studentT5Cdf(x: number): number {
   const theta = Math.atan(x / Math.sqrt(5));
@@ -65,9 +54,7 @@ export function studentT5Cdf(x: number): number {
   return 0.5 + (theta + s * c * (1 + (2 / 3) * c * c)) / Math.PI;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Statystyki i projekcja
-// ---------------------------------------------------------------------------------------------
+// statystyki i projekcja
 
 export interface PortfolioStats {
   /** oczekiwany roczny zwrot portfela */
@@ -75,7 +62,7 @@ export interface PortfolioStats {
   /** roczne wahania (odchylenie standardowe) */
   sigma: number;
   variance: number;
-  /** (Σw)_i — wkład instrumentu i do wariancji, przydatny do rozbicia ryzyka */
+  /** (Σw)_i, wkład instrumentu i do wariancji (do rozbicia ryzyka) */
   marginal: number[];
 }
 
@@ -97,8 +84,8 @@ export function portfolioStats(weights: Weights, a: MarketAssumptions = SAMPLE_A
 type Contributions = Pick<Plan, 'startPLN' | 'monthlyPLN'>;
 
 /**
- * Wartość portfela po `years` latach w scenariuszu o „pechu” z (z = 0 → typowy, z = −1,28 → zły,
- * z = +1,28 → dobry). Kwota startowa + wpłaty na koniec każdego miesiąca.
+ * Wartość portfela po `years` latach w scenariuszu z (z = 0 typowy, z = -1,28 zły, z = +1,28 dobry).
+ * Kwota startowa plus wpłaty na koniec każdego miesiąca.
  */
 function projectValue(st: PortfolioStats, z: number, years: number, plan: Contributions): number {
   const g = st.mu - (st.sigma * st.sigma) / 2;
@@ -121,7 +108,7 @@ export function futureValue(
   return projectValue(portfolioStats(weights, a), z, years, plan);
 }
 
-/** Szansa (0–1), że po `plan.years` latach wartość portfela przekroczy cel. null, gdy cel nie został podany. */
+/** Szansa (0-1), że po `plan.years` latach wartość portfela przekroczy cel. null, gdy cel nie został podany. */
 export function goalProbability(
   weights: Weights,
   plan: Plan,
@@ -181,11 +168,9 @@ export function fanSeries(
   });
 }
 
-// ---------------------------------------------------------------------------------------------
-// Skala ryzyka, scenariusze, koszty
-// ---------------------------------------------------------------------------------------------
+// skala ryzyka, scenariusze, koszty
 
-/** Skala 1–7 oparta o roczne wahania portfela (progi w MarketAssumptions.riskThresholds). */
+/** Skala 1-7 oparta o roczne wahania portfela (progi w MarketAssumptions.riskThresholds). */
 export function riskIndicator(sigma: number, a: MarketAssumptions = SAMPLE_ASSUMPTIONS): number {
   let level = 1;
   for (const threshold of a.riskThresholds) if (sigma >= threshold) level++;
@@ -216,9 +201,7 @@ export function annualCost(weights: Weights, a: MarketAssumptions = SAMPLE_ASSUM
   return weights.reduce((s, x, i) => s + (x / 100) * a.ter[i]!, 0);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Zbiorcze metryki portfela (to pokazują ekrany)
-// ---------------------------------------------------------------------------------------------
+// zbiorcze metryki portfela (pokazują je ekrany)
 
 export interface PortfolioMetrics {
   sri: number;
@@ -229,7 +212,7 @@ export interface PortfolioMetrics {
   p10: number;
   median: number;
   p90: number;
-  /** 0–1 albo null, gdy użytkownik nie podał celu */
+  /** 0-1 albo null, gdy użytkownik nie podał celu */
   goalProbability: number | null;
   annualCost: number;
   scenarios: ScenarioResult[];
@@ -274,9 +257,7 @@ export function portfolioMetrics(
   };
 }
 
-// ---------------------------------------------------------------------------------------------
-// Limity profilu
-// ---------------------------------------------------------------------------------------------
+// limity profilu
 
 export type LimitKind = 'equity' | 'position' | 'drawdown' | 'volatility';
 
@@ -295,10 +276,7 @@ export interface LimitCheck {
 
 const round = (x: number) => Math.round(x);
 
-/**
- * Porównuje portfel z granicami profilu. Przekroczenie NIE blokuje użytkownika (to tylko ostrzeżenie):
- * ostateczna decyzja należy do niego, a ekran oceny ryzyka pokazuje, co to oznacza.
- */
+/** Porównuje portfel z granicami profilu. Przekroczenie nie blokuje użytkownika (to ostrzeżenie), decyzja należy do niego. */
 export function checkLimits(metrics: PortfolioMetrics, profile: RiskProfile): LimitCheck {
   const maxEquityPct = profile.maxEquity * 100;
   const maxPositionPct = profile.maxPosition * 100;
@@ -333,9 +311,7 @@ export function checkLimits(metrics: PortfolioMetrics, profile: RiskProfile): Li
   return { ok: violations.length === 0, items, violations };
 }
 
-// ---------------------------------------------------------------------------------------------
-// Grupy i suwaki
-// ---------------------------------------------------------------------------------------------
+// grupy i suwaki
 
 /** Suma udziałów w każdej z czterech grup (kolejność jak w GROUPS). */
 export function groupTotals(weights: Weights): number[] {
@@ -343,9 +319,8 @@ export function groupTotals(weights: Weights): number[] {
 }
 
 /**
- * Zmiana jednego suwaka: ustawiamy udział `index` na `value`, a pozostałe udziały skalują się
- * proporcjonalnie tak, by suma nadal wynosiła 100. Każdy udział mieści się w 0–MAX_WEIGHT,
- * wyniki są liczbami całkowitymi (metoda największych reszt).
+ * Zmiana jednego suwaka: udział `index` ustawiamy na `value`, a pozostałe skalujemy proporcjonalnie, tak by suma wynosiła 100.
+ * Każdy udział mieści się w 0-MAX_WEIGHT, wyniki są całkowite (metoda największych reszt).
  */
 export function redistribute(weights: Weights, index: number, value: number, maxWeight = MAX_WEIGHT): number[] {
   const v = Math.max(0, Math.min(maxWeight, Math.round(value)));
@@ -354,8 +329,8 @@ export function redistribute(weights: Weights, index: number, value: number, max
     if (j !== index) others.push(j);
   });
 
-  // Krok 1: skalujemy pozostałe udziały; kto przekroczy limit, zostaje „przypięty” do limitu,
-  // a resztę rozdzielamy od nowa. Pętla kończy się najwyżej po tylu obrotach, ile jest innych pozycji.
+  // Krok 1: skalujemy pozostałe udziały, kto przekroczy limit, zostaje przypięty do limitu, a resztę rozdzielamy od nowa.
+  // Pętla kończy się najwyżej po tylu obrotach, ile jest innych pozycji.
   const fixed = new Map<number, number>();
   let raw = new Map<number, number>();
   for (let iteration = 0; iteration < others.length; iteration++) {

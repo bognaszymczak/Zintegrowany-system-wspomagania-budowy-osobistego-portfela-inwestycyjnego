@@ -12,11 +12,7 @@ interface FanChartProps {
   label: string;
 }
 
-/**
- * Wachlarz wyników: pas pomiędzy złym a dobrym scenariuszem (10.–90. percentyl),
- * linia wyniku typowego, suma wpłat i (opcjonalnie) cel. Pokazuje, że przyszłość to „pas możliwości”,
- * a nie jedna liczba.
- */
+/** Wachlarz wyników: pas między złym a dobrym scenariuszem (10.-90. percentyl), linia wyniku typowego, suma wpłat i opcjonalnie cel */
 export function FanChart({ fan, goal, label }: FanChartProps) {
   const [ref, width] = useContainerWidth<HTMLDivElement>();
   const compact = width < 520;
@@ -48,7 +44,7 @@ export function FanChart({ fan, goal, label }: FanChartProps) {
   const yearMarks: number[] = [];
   for (let year = 0; year <= totalYears + 1e-9; year += step) yearMarks.push(year);
 
-  // podpisy wartości na końcu wykresu (dobry, typowy, zły) — rozsuwane, gdy leżą zbyt blisko
+  // podpisy wartości na końcu wykresu (dobry, typowy, zły), rozsuwane, gdy leżą zbyt blisko
   const endLabels = [
     { text: axisMoney(last.p90), y: y(last.p90) },
     { text: axisMoney(last.median), y: y(last.median) },

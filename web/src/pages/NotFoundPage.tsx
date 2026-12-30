@@ -3,7 +3,7 @@ import { AppShell } from '@/components/AppShell';
 import { PageHead } from '@/components/ui/PageHead';
 import { usePageTitle } from '@/components/usePageTitle';
 
-/** Strona wyświetlana pod nieistniejącym adresem. */
+/** Strona pod nieistniejącym adresem */
 export function NotFoundPage() {
   usePageTitle('Nie znaleziono strony');
   return (

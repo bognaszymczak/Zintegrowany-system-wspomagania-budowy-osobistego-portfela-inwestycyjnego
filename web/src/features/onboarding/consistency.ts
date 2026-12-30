@@ -1,7 +1,6 @@
 /**
- * „Miękkie” uwagi do odpowiedzi: nie blokują przejścia dalej, tylko uprzedzają,
- * jak odpowiedź wpłynie na propozycje albo że dwie odpowiedzi do siebie nie pasują.
- * Czysta funkcja — łatwa do przetestowania i do rozbudowy.
+ * Miękkie uwagi do odpowiedzi: nie blokują przejścia dalej, tylko uprzedzają, jak odpowiedź wpłynie na propozycje
+ * albo że dwie odpowiedzi do siebie nie pasują.
  */
 import type { FormValues } from './schema';
 import type { StepNumber } from './steps';
